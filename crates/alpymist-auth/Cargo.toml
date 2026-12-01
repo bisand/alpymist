@@ -1,6 +1,6 @@
 [package]
 name = "alpymist-auth"
-description = "Alpymist's password prompt: a polkit authentication agent for one process, with the password checked by polkit's own helper and asked for in a Denise dialog."
+description = "Alpymist's password prompt: a polkit authentication agent for one process, with the password checked by polkit's own helper and asked for in a DeniseUI dialog."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

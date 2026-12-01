@@ -1,6 +1,6 @@
 [package]
 name = "alpymist-store"
-description = "Alpymist's software store: Flathub applications and Alpine packages in one window, searched offline and drawn with Denise."
+description = "Alpymist's software store: Flathub applications and Alpine packages in one window, searched offline and drawn with DeniseUI."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

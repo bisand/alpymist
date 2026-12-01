@@ -1,6 +1,6 @@
 [package]
 name = "alpymist-menu"
-description = "The Alpymist menu: a searchable, configurable launcher and system menu, drawn with Denise on a Wayland layer surface."
+description = "The Alpymist menu: a searchable, configurable launcher and system menu, drawn with DeniseUI on a Wayland layer surface."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

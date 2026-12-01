@@ -1,6 +1,6 @@
 [package]
 name = "alpymist-wifi"
-description = "Alpymist's Wi-Fi manager: iwd over D-Bus, a popup under the bar drawn with Denise, and the bar's status."
+description = "Alpymist's Wi-Fi manager: iwd over D-Bus, a popup under the bar drawn with DeniseUI, and the bar's status."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

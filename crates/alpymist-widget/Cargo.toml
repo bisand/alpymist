@@ -1,6 +1,6 @@
 [package]
 name = "alpymist-widget"
-description = "Popups under the bar for Alpymist: a Wayland layer-surface host, one-click open and close, and the controls drawn with Denise in the menu's appearance."
+description = "Popups under the bar for Alpymist: a Wayland layer-surface host, one-click open and close, and the controls drawn with DeniseUI in the menu's appearance."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

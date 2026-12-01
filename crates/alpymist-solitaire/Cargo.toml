@@ -1,6 +1,6 @@
 [package]
 name = "alpymist-solitaire"
-description = "Alpymist's Solitaire: Klondike in a window, drawn with Denise in the theme's colours."
+description = "Alpymist's Solitaire: Klondike in a window, drawn with DeniseUI in the theme's colours."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

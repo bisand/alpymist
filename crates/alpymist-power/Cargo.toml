@@ -1,6 +1,6 @@
 [package]
 name = "alpymist-power"
-description = "Alpymist's power manager: the battery in the bar, power modes, the lid and the power button, and a popup under the bar drawn with Denise."
+description = "Alpymist's power manager: the battery in the bar, power modes, the lid and the power button, and a popup under the bar drawn with DeniseUI."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

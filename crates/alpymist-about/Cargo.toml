@@ -1,6 +1,6 @@
 [package]
 name = "alpymist-about"
-description = "About Alpymist: which version this system runs, from which channel, on what, drawn with Denise."
+description = "About Alpymist: which version this system runs, from which channel, on what, drawn with DeniseUI."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

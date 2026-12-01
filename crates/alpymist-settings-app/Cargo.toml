@@ -1,6 +1,6 @@
 [package]
 name = "alpymist-settings-app"
-description = "Alpymist Settings: every setting in one window, searched by keyboard, drawn with Denise's widgets."
+description = "Alpymist Settings: every setting in one window, searched by keyboard, drawn with DeniseUI's widgets."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
