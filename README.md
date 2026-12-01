@@ -1,8 +1,8 @@
 # Alpymist
 
-An opinionated, curated desktop on top of Alpine Linux: Hyprland on Wayland,
-configured once and kept in focus, secure by default, and shipped as nothing
-but signed packages.
+A Linux distribution built on Alpine, with a curated Hyprland desktop on
+Wayland: configured once and kept in focus, secure by default, and shipped as
+nothing but signed packages.
 
 The name is Alpine plus mist — the haze on the mountains — and a pun on
 *alchemist*, which is roughly what turning a fifteen-year-old laptop back into
@@ -22,7 +22,10 @@ inspiration from:
   [ADR 0011](docs/adr/0011-secure-by-default.md).
 
 All first-party code is Rust with `unsafe` forbidden, outside the two small
-modules that speak to C. Packaging metadata
+modules that speak to C. Alpymist's own programs — the installer, the login and
+lock screens, Settings, the store, the menu and the popups under the bar — are
+drawn with [DeniseUI](https://deniseui.eu), a Rust UI toolkit for Windows,
+macOS and Linux. Packaging metadata
 (`APKBUILD`) is shell because Alpine's build system requires it; it contains no
 logic beyond build recipes.
 
