@@ -10,7 +10,7 @@ pkgname=cliamp
 # numbering here (ADR 0008): nothing in this workspace decides it, so neither
 # the release version nor the build number is stamped onto it. Moving to a new
 # cliamp is this line and its sha512 below.
-pkgver=2.3.0
+pkgver=2.4.1
 pkgrel=0
 pkgdesc="Terminal music player in Winamp's manner, with internet radio"
 url="https://github.com/bjarneo/cliamp"
@@ -49,5 +49,5 @@ package() {
 # `abuild checksum` over it, so a tarball that is not the one this was
 # written against fails the build.
 sha512sums="
-73c12664fc221a9fe22bc4a631f1ff826fb5d516810e1777b08afbd75809eff73d71874227a443a5c3bc5a41cce9db26737c4e4941ae9bab97c308cc4bfeec55  cliamp-2.3.0.tar.gz
+33dcf21d3644aa269fe36746af013b3eadafd3971bc798bb8bb5bf1a8b640849dd17214968ef0e9874122049b061520d7015978dc323139ea7b891c27b240163  cliamp-2.4.1.tar.gz
 "
