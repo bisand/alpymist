@@ -33,8 +33,10 @@ Seven workflows:
   a `cargo audit` advisory; a pull request for each newer upstream release of
   squint, validity-fprintd, cliamp or DeniseUI's minor version, for a person
   to merge (`ci/bump-aport.sh` does the move); an issue when Alpine has a
-  newer branch than ours. Any failure opens an issue. It needs "Allow GitHub
-  Actions to create and approve pull requests" in the repository's settings.
+  newer branch than ours. Any failure opens an issue. Its branches and pull
+  requests are the Alpymist Updates app's (variable `UPDATES_APP_CLIENT_ID`,
+  secret `UPDATES_APP_KEY`), so they get CI, and their merges a Dev run, like
+  anyone's.
 
 Dev also runs every Monday with no push, so it follows Alpine's libraries.
 

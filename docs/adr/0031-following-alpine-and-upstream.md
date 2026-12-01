@@ -72,9 +72,8 @@ Three tiers, by how much judgement a change needs.
   the same pull request at once instead of waiting for the week; if
   `cargo update` cannot fix it, it opens an issue.
 
-Merged dependency updates reach dev at the next Monday's build, not at once:
-a merge made with the workflow's own token starts no workflow, and dev's
-weekly build is what picks it up. Stable gets them at the next release.
+Merged dependency updates reach dev at once, like any merge, and stable at
+the next release.
 A security fix is reason enough for a patch release, which stays one
 `gh release create` by hand (the release flow does not change).
 
@@ -112,10 +111,15 @@ A security fix is reason enough for a patch release, which stays one
   and `alpymist-keys` keep their own version and `-r0` (CLAUDE.md), and
   `cargo xtask publish` keeps a file already published under the same name,
   so theirs on stable change only when their version does.
-- `updates.yml` opens its pull requests with the workflow's token, which
-  starts no `pull_request` run, so it starts CI on the branch itself
-  (`workflow_dispatch` on `ci.yml`). It needs "Allow GitHub Actions to create
-  and approve pull requests" on in the repository's settings.
+- `updates.yml` opens its pull requests as a GitHub App of ours, Alpymist
+  Updates, with a token made for each run by `actions/create-github-app-token`.
+  It was first written to use the workflow's own token and start CI on the
+  branch itself; on its first run GitHub held the pull request's CI for
+  approval, since `github-actions[bot]` had opened it, and did not count the
+  run it started for the required check. A merge made with that token would
+  also have started no Dev run. The app may write the repository's contents
+  and pull requests and nothing else; its client ID is the variable
+  `UPDATES_APP_CLIENT_ID`, its key the secret `UPDATES_APP_KEY`.
 - `ci/bump-aport.sh` is the move of a pin, by hand or by the bot: the
   `pkgver` and the sha512 of each remote source as it downloads.
 
