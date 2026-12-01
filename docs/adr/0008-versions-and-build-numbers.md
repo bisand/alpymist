@@ -73,3 +73,17 @@ caught the clash and refused the whole release.
 - The run number is not stable across a workflow being renamed or recreated,
   which would reset the counter. If that happens, bump `pkgver` in the same
   change and the reset cannot be observed.
+
+## Addendum, 2026-12-01 — a build number can move without a release
+
+ADR 0031 respins stable: the latest release's tag built again by Release,
+started on the tag by `respin.yml`, and published. The version is the tag's;
+the build number is that run's, so it is higher than any published before and
+apk upgrades to it. What was true until now, that a stable build number moves
+only with a release, is not any more: `0.6.0-r29` and `0.6.0-r41` can both be
+0.6.0, from the same source, built against different Alpine libraries.
+
+That is why the respin starts Release instead of calling it as a reusable
+workflow: a called workflow takes its caller's run number, and `respin.yml`'s
+runs count from 1. Renaming or recreating Release would reset the counter it
+depends on, as the consequences above already say.

@@ -209,6 +209,8 @@ which deliberately does *not* run `abuild checksum` over them — that
 subcommand deletes the block and regenerates it from whatever was downloaded,
 which verifies nothing. If another aport ever gains a remote source, add it to
 `FETCHED` or its pin is decorative.
+`sh ci/bump-aport.sh <pkg> <version>` moves one; `updates.yml` opens a pull
+request with it weekly and never merges it.
 
 **`-rN` is not optional.** apk's version grammar is
 `digit{.digit}…{letter}{_suf{#}}…{~hash}{-r#}` and abuild dies with "Missing
@@ -222,6 +224,13 @@ means changing that function and its tests together.
 **Release also runs on `workflow_dispatch`.** `publish-stable.yml` gates on
 `github.event.workflow_run.event == 'release'` for that reason. Removing that
 condition makes every by-hand test run publish to stable.
+The one other way in is `respin.yml`, which starts Release on a release's tag,
+waits for it and calls `publish-stable.yml` with that run (ADR 0031). A Release
+run on a `v*` tag also replaces that release's ISOs.
+
+**A respin starts Release; it does not call it.** A reusable workflow takes
+its caller's run number as the build number, and `respin.yml`'s runs count
+from 1, below everything stable has published: apk would never take it.
 
 **`publish` refuses a run that has not concluded**, which is why publishing is
 a separate workflow on `workflow_run` and not a job inside Release. A job

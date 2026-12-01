@@ -16,6 +16,15 @@ on:
   workflow_run:
     workflows: [Release]
     types: [completed]
+  # respin.yml, once the Release run it started on a release's tag has
+  # concluded. A by-hand Release run is never published: nothing calls this
+  # with one (ADR 0031).
+  workflow_call:
+    inputs:
+      run:
+        description: the Release run to publish
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -33,8 +42,9 @@ jobs:
     # is also run by hand to try a change before releasing it (its own comment
     # says so); those runs build the same packages and must not reach stable.
     if: >-
+      inputs.run != '' || (
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'release'
+      github.event.workflow_run.event == 'release')
     runs-on: ubuntu-24.04
     environment:
       name: stable-channel
@@ -74,7 +84,7 @@ jobs:
           GIT_COMMITTER_EMAIL: ci@alpymist.org
         run: |
           cargo run -q -p xtask -- publish --channel stable \
-            --run "${{ github.event.workflow_run.id }}" \
+            --run "${{ inputs.run || github.event.workflow_run.id }}" \
             --key "$RUNNER_TEMP/keys/alpymist-2026.rsa" --push
 
       - name: Forget the keys

@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # updates.yml's pull requests are opened with the workflow's own token,
+  # which GitHub does not let start a pull_request run; it starts this on
+  # their branch instead, and the checks land on the same commit.
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always

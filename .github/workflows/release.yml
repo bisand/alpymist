@@ -8,7 +8,10 @@ name: Release
 # (ADR 0002), so what this workflow produces is a candidate, not an update.
 #
 # Run it by hand to try a change before releasing it: the same builds, kept as
-# artifacts, with no release to attach them to. An ISO is only needed for a
+# artifacts, with no release to attach them to. Run on a release's tag, which
+# is what respin.yml does, it is that release built again with a new build
+# number, and its ISOs replace the release's (ADR 0031); it still publishes
+# nothing itself. An ISO is only needed for a
 # release: systems already installed upgrade from the repository, stable or
 # dev, whose packages Packages builds without one (ADR 0006).
 on:
@@ -34,7 +37,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.96
       - name: The tag and the workspace agree
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}
         run: |
           if [ -n "$TAG" ]; then
             cargo run -q -p xtask -- version --expect "$TAG"
@@ -83,10 +86,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Attach them to the release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" out/standalone/* --clobber
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: gh release upload "$TAG" out/standalone/* --clobber
 
   packages:
     needs: version
@@ -131,9 +135,9 @@ jobs:
       # of exactly the packages this release's run produced.
       - name: Build the ISO
         env:
-          # Empty for a run started by hand, which names the image after the
-          # version the workspace is at.
-          TAG: ${{ github.event.release.tag_name }}
+          # Empty for a run started by hand on a branch, which names the
+          # image after the version the workspace is at.
+          TAG: ${{ github.event.release.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}
         run: |
           mkdir -p out/iso && chmod 777 out/iso
           docker run --rm -v "$PWD":/src -v "$PWD/out/iso":/out -v "$PWD/out/prebuilt":/prebuilt:ro \
@@ -179,7 +183,8 @@ jobs:
           retention-days: 30
 
       - name: Attach it to the release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" out/iso/*.iso out/iso/*.iso.sha256 --clobber
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: gh release upload "$TAG" out/iso/*.iso out/iso/*.iso.sha256 --clobber
