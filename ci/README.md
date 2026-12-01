@@ -1,6 +1,6 @@
 # CI
 
-Five workflows:
+Seven workflows:
 
 - **CI** (`.github/workflows/ci.yml`): `cargo fmt --check`, clippy with
   `-D warnings`, and the tests, on every push to `main` and every pull request.
@@ -23,6 +23,20 @@ Five workflows:
   release. Separate from Release because `cargo xtask publish` refuses a run
   that has not concluded, and a job cannot wait for its own run.
 - **Site** (`.github/workflows/site.yml`): alpymist.org.
+- **Respin** (`.github/workflows/respin.yml`): daily, decides whether stable
+  is due to be built again from the latest release's tag — Alpine has a newer
+  image than the last build, or that build is a month old — and if so starts
+  Release on the tag, waits for it and publishes it through Publish to stable.
+  Same version, new build number (ADR 0031, ADR 0008's addendum).
+- **Updates** (`.github/workflows/updates.yml`): daily. `cargo update` as a
+  pull request that merges itself when CI is green, on Sundays or at once on
+  a `cargo audit` advisory; a pull request for each newer upstream release of
+  squint, validity-fprintd, cliamp or DeniseUI's minor version, for a person
+  to merge (`ci/bump-aport.sh` does the move); an issue when Alpine has a
+  newer branch than ours. Any failure opens an issue. It needs "Allow GitHub
+  Actions to create and approve pull requests" in the repository's settings.
+
+Dev also runs every Monday with no push, so it follows Alpine's libraries.
 
 squint, validity-fprintd and cliamp are built from pinned upstream releases. Each is
 kept in the Actions cache under a key of its aport and the builder, and built

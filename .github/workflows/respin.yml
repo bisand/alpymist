@@ -1,0 +1,120 @@
+name: Respin
+
+# Stable built again from the latest release's tag, with a new build number
+# and nothing else, when Alpine has published an image newer than the last
+# build or that build is a month old (ADR 0031). Same source, same version:
+# `-r<n>` is what moves, so apk upgrades to it and the release notes stay true.
+#
+# It starts Release on the tag rather than calling it, so the build number
+# is Release's own count and carries on from the release's: a reusable
+# workflow would number it from this workflow's runs, which start at 1, and
+# apk would never take it (ADR 0008). Then it waits for that run to conclude
+# and publishes it, through the same job Publish to stable runs for a release.
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Respin even if nothing says it is due
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respin
+  cancel-in-progress: false
+
+jobs:
+  due:
+    name: Is a respin due
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.due.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force || false }}
+        run: |
+          set -eu
+          tag=$(gh release view --json tagName -q .tagName)
+          # The newest successful Release run of that tag, the release's own
+          # or an earlier respin's.
+          last=$(gh run list -w Release -s success -L 50 --json headBranch,createdAt \
+            -q "[.[] | select(.headBranch == \"$tag\")][0].createdAt // \"\"")
+          if [ -z "$last" ]; then
+            echo "no successful Release run of $tag yet; nothing to respin"
+            exit 0
+          fi
+          branch=$(sed -n 's/^ALPINE_VERSION="${ALPINE_VERSION:-\(v[0-9.]*\)}"$/\1/p' ci/build-iso.sh)
+          alpine=$(curl -fsSL "https://dl-cdn.alpinelinux.org/alpine/$branch/releases/x86_64/latest-releases.yaml" \
+            | sed -n 's/^ *date: *//p' | head -n 1)
+          month_ago=$(date -u -d '30 days ago' +%Y-%m-%d)
+          echo "$tag last built $last; Alpine $branch image of $alpine"
+          if [ "$FORCE" = true ] || [ "$alpine" \> "$last" ] || [ "${last%%T*}" \< "$month_ago" ]; then
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            echo "respinning $tag"
+          fi
+
+  build:
+    name: Build ${{ needs.due.outputs.tag }}
+    needs: due
+    if: needs.due.outputs.tag != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    outputs:
+      run: ${{ steps.run.outputs.run }}
+    steps:
+      - id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.due.outputs.tag }}
+        run: |
+          set -eu
+          since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run release.yml --ref "$TAG"
+          run=
+          for _ in $(seq 30); do
+            sleep 10
+            run=$(gh run list -w Release -e workflow_dispatch -b "$TAG" -L 5 --json databaseId,createdAt \
+              -q "[.[] | select(.createdAt >= \"$since\")][0].databaseId // \"\"")
+            [ -n "$run" ] && break
+          done
+          [ -n "$run" ] || { echo "the Release run did not appear"; exit 1; }
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "Release run $run: https://github.com/$GH_REPO/actions/runs/$run"
+          gh run watch "$run" --exit-status --interval 60 > /dev/null
+
+  publish:
+    needs: build
+    uses: ./.github/workflows/publish-stable.yml
+    with:
+      run: ${{ needs.build.outputs.run }}
+    secrets: inherit
+
+  # A red scheduled run with nobody looking is how this fails, so it says so
+  # where someone will see it.
+  failed:
+    needs: [due, build, publish]
+    if: failure()
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Respin failed"
+          if [ -z "$(gh issue list -s open --search "in:title \"$title\"" --json number -q '.[].number')" ]; then
+            gh issue create --title "$title" --body "Stable was not respun: $URL"
+          else
+            echo "an issue is already open"
+          fi
