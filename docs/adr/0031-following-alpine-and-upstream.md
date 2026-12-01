@@ -1,0 +1,121 @@
+# ADR 0031 — Following Alpine and upstream without being asked
+
+**Status:** proposed · **Date:** 2026-12-01
+
+## Context
+
+An Alpymist system is two sets of packages: Alpine's, from
+`dl-cdn.alpinelinux.org/alpine/v3.24`, and ours, from
+`pkgs.alpymist.org/v3.24/alpymist`. `apk upgrade` already brings Alpine's
+security fixes the day Alpine publishes them; nothing of ours stands in the
+way. What does not move unless somebody moves it:
+
+- **The crates under our programs.** `Cargo.lock` was two months behind on
+  2026-12-01, with `rustix` 1.1.5 in it, which RUSTSEC-2026-0486 is about.
+  Nobody was told.
+- **The upstream pins.** squint was six releases behind, cliamp two, and
+  DeniseUI two minor versions. The pins are real (CLAUDE.md), which is right,
+  and it means each move is a person's job.
+- **Our packages against Alpine's libraries.** Stable is built at a release
+  and not again. Alpine keeps sonames within a branch, so this rarely breaks,
+  but a stable package is never rebuilt with a fixed static dependency or a
+  newer Rust until we release.
+- **The images.** An ISO carries the Alpine of the day it was made, 0.6.0's
+  that of 2026-10-07; 3.24.4 has been out since 2026-11-05. An install upgrades
+  itself at first boot, so this is time and download, not exposure.
+- **The Alpine branch.** 3.25 is at rc1. `v3.24` is written into the
+  repositories' addresses, the installer, `alpymist channel`, the guest
+  repository, the ISO script and the Rust pin of ADR 0005. Moving is a
+  release of its own, and installed systems have to be moved with it.
+
+The guest Mesa repository (ADR 0018) already does the second half of this for
+one package: a nightly run rebuilds Alpine's current Mesa with virgl and
+publishes it, and has done so green every night since October. That is the
+model.
+
+## Decision
+
+Three tiers, by how much judgement a change needs.
+
+### 1. Rebuilt and published with no one asking
+
+- **Dev rebuilds weekly** as well as on every push (a `schedule` on
+  `dev.yml`), so dev follows Alpine's libraries and Rust even in a quiet week.
+  The build number moves; the version does not (ADR 0008).
+- **Stable is respun when Alpine publishes a point release or a security
+  update to a library our packages link**, and at least monthly. A respin is
+  the released tag built again with a new `pkgrel`, nothing else: same
+  source, same version, higher build number. A scheduled `respin.yml` reads
+  `latest-releases.yaml` and the `APKINDEX` of `v3.24/main` and `community`,
+  compares them with what the last stable build was built against (recorded
+  beside the index), and when they differ runs Release's builds and the QEMU
+  smoke test on the current release tag. Publish to stable then accepts that
+  run too. This changes what `publish-stable.yml` gates on, so it is an
+  addendum to ADR 0008 and a change to the CLAUDE.md invariant about
+  `workflow_dispatch`: the respin is told apart by its own workflow name, and
+  a by-hand run of Release still publishes nothing.
+- **ISOs are rebuilt with a respin** and attached to the same GitHub release,
+  replacing the old ones, so a download is never more than a month behind
+  Alpine.
+
+### 2. Proposed by a bot, merged by CI
+
+- **`cargo update` weekly**, inside the ranges the manifests declare, as a
+  pull request from a scheduled `updates.yml`. It runs the whole CI and
+  `cargo xtask deps`, and gets auto-merge, which merges only when CI is
+  green. `LOCKED` growing fails it, on purpose: that wants a person and a
+  reason.
+- **Advisories daily**: `cargo audit` (installed in the job, not a
+  dependency of the workspace) over `main`'s `Cargo.lock`. A finding opens
+  the same pull request at once instead of waiting for the week; if
+  `cargo update` cannot fix it, it opens an issue.
+
+Merged dependency updates reach dev at once and stable at the next release.
+A security fix is reason enough for a patch release, which stays one
+`gh release create` by hand (the release flow does not change).
+
+### 3. Proposed by a bot, merged by a person
+
+- **The pins.** The same weekly job asks GitHub for the latest release of
+  each aport in `FETCHED` and of DeniseUI, and for each that has moved opens
+  a pull request with the new `pkgver` and the `sha512sums` of the tarball it
+  downloaded, and the release notes in the description. No auto-merge: a
+  person reading the notes is what makes the pin a pin. A DeniseUI minor
+  version is the same, with its manifest lines.
+- **The Alpine branch.** When `latest-stable` names a branch newer than ours,
+  the job opens an issue with the checklist below, not a pull request.
+  Moving branch is a version of ours, decided by hand, and comes with:
+  - every `v3.24` in the code moved together (one constant in
+    `alpymist-core`, which the installer, `channel` and `guest` read, would
+    make this one line; today it is eight files),
+  - the Rust pin of ADR 0005 and `rust-toolchain.toml` moved to the new
+    branch's Rust,
+  - the guest Mesa repository's branch moved, and its nightly run green,
+  - a new repository path for stable and dev, with the old one kept and
+    still respun until the old branch's end of life,
+  - a command beside `alpymist channel` that moves a system's
+    `/etc/apk/repositories` from one branch to the next, run by hand and
+    offered by Settings, never automatically: moving a branch is
+    `apk upgrade --available` and can replace most of a system.
+
+## Consequences
+
+- Alpine's security fixes keep reaching systems the way they do now, and
+  ours follow within a week without anyone remembering to.
+- Two scheduled workflows and a respin path are more CI to keep green. A red
+  scheduled run with nobody looking is the failure mode, so each opens an
+  issue when it fails rather than leaving a red badge.
+- Stable can change without a release. A respin is the same source, so the
+  release notes stay true; `alpymist about` already shows the build number,
+  which is how to tell two builds apart.
+- The pins stay real, and stay a person's job; the bot only does the typing.
+
+## Not decided here
+
+- Whether to move to 3.25 as soon as it is final, or wait for 3.25.1 as many
+  distributions do. Hyprland is 0.54.3 in both, so nothing on the desktop
+  forces either.
+- Renovate or Dependabot instead of our own `updates.yml`. Either is a
+  third-party app with write access to the repository; a short workflow of
+  our own with `cargo update` and `gh` does the same and keeps ADR 0002's
+  supply chain as it is.
