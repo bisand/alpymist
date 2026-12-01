@@ -90,7 +90,12 @@ const ALLOWED: [(&str, &str); 19] = [
 /// smithay-client-toolkit is still among them, with calloop and the cursor
 /// themes: winit wants it, under the desktop preview. Nothing that ships
 /// links it (ADR 0026).
-const LOCKED: usize = 262;
+///
+/// 262 became 266 in December 2026: `DeniseUI` 0.33's skrifa 0.50 brings yoke,
+/// zerofrom and their derives, `stable_deref_trait`, synstructure and foldhash,
+/// and wasm-bindgen-futures 0.4.80 names tokio, which only a wasm build of
+/// winit would compile. Four went the other way, getrandom 0.3 among them.
+const LOCKED: usize = 266;
 
 /// Check the workspace at `root` against all of the above.
 pub fn deps(root: &Path) -> Result<()> {

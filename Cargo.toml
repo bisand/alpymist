@@ -74,16 +74,16 @@ alpymist-wifi = { path = "crates/alpymist-wifi", default-features = false }
 # members to that, and to the list in xtask/src/deps.rs (ADR 0023).
 clap = { version = "4", features = ["derive"] }
 # DeniseUI: direct rendering to DRM/KMS or the framebuffer, no compositor.
-# "0.31" accepts 0.31.x, so patch releases arrive via `cargo update`.
-denise = "0.31"
-denise-ui = "0.31"
-denise-render = "0.31"
-denise-text = { version = "0.31", features = ["truetype"] }
-denise-drm = "0.31"
-denise-evdev = "0.31"
-denise-layout = "0.31"
-denise-fbdev = "0.31"
-denise-winit = "0.31"
+# "0.33" accepts 0.33.x, so patch releases arrive via `cargo update`.
+denise = "0.33"
+denise-ui = "0.33"
+denise-render = "0.33"
+denise-text = { version = "0.33", features = ["truetype"] }
+denise-drm = "0.33"
+denise-evdev = "0.33"
+denise-layout = "0.33"
+denise-fbdev = "0.33"
+denise-winit = "0.33"
 # What is not ours. Each is on the list in xtask/src/deps.rs, with its reason.
 bytemuck = "1"
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }

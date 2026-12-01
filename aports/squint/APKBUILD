@@ -9,7 +9,7 @@ pkgname=squint
 # numbering here (ADR 0008): nothing in this workspace decides it, so neither
 # the release version nor the build number is stamped onto it. Moving to a new
 # squint is this line and its sha512 below.
-pkgver=0.1.8
+pkgver=0.1.14
 pkgrel=0
 pkgdesc="Text editor that opens files of any size instantly"
 url="https://github.com/bisand/squint"
@@ -31,7 +31,7 @@ builddir="$srcdir/$pkgname-$pkgver"
 # squint's release workflow stamps the version into desktop/Cargo.toml before
 # it builds, so the repository keeps 0.1.0 and only the released binaries carry
 # the release's number. Without the same step here, squint would report 0.1.0
-# from a package called 0.1.8. The lock file is stamped with it so --locked
+# from a package called 0.1.14. The lock file is stamped with it so --locked
 # still holds; squint-core is a path dependency with no version to match, so
 # only squint's own two entries move.
 prepare() {
@@ -59,6 +59,6 @@ package() {
 # `abuild checksum` over them, so a tarball that is not the one this was
 # written against fails the build.
 sha512sums="
-bccea238d028667abd833a6462a54bd951e65d98406266b7717ab03ce69ac4f5dd6d802cf6f62561725572ae2a697f99055f1ab68ecfbe66fce1c9b6489a1c9d  squint-0.1.8.tar.gz
+bddbd677e97159317dcc143f572271d0ce6269aa91e6f52e3d107cc545144dfc358e5331284e896c8459dc0c3fa1c87d8dae576e89e42873a3ccfc0824ff19e8  squint-0.1.14.tar.gz
 280fce6ff3b4b7a73443795fead1da57d4650b5659ac6830df5c5c0d055cec09eb0dd90166b8ba64339b1544475e5253e2d97defc886c387d281e95928f98e1a  squint.desktop
 "
