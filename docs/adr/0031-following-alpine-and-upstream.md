@@ -1,6 +1,6 @@
 # ADR 0031 — Following Alpine and upstream without being asked
 
-**Status:** proposed · **Date:** 2026-12-01
+**Status:** accepted · **Date:** 2026-12-01
 
 ## Context
 
@@ -42,21 +42,23 @@ Three tiers, by how much judgement a change needs.
 - **Dev rebuilds weekly** as well as on every push (a `schedule` on
   `dev.yml`), so dev follows Alpine's libraries and Rust even in a quiet week.
   The build number moves; the version does not (ADR 0008).
-- **Stable is respun when Alpine publishes a point release or a security
-  update to a library our packages link**, and at least monthly. A respin is
-  the released tag built again with a new `pkgrel`, nothing else: same
-  source, same version, higher build number. A scheduled `respin.yml` reads
-  `latest-releases.yaml` and the `APKINDEX` of `v3.24/main` and `community`,
-  compares them with what the last stable build was built against (recorded
-  beside the index), and when they differ runs Release's builds and the QEMU
-  smoke test on the current release tag. Publish to stable then accepts that
-  run too. This changes what `publish-stable.yml` gates on, so it is an
-  addendum to ADR 0008 and a change to the CLAUDE.md invariant about
-  `workflow_dispatch`: the respin is told apart by its own workflow name, and
-  a by-hand run of Release still publishes nothing.
+- **Stable is respun when Alpine publishes a newer image than the last
+  stable build, and at least monthly.** A respin is the released tag built
+  again with a new `pkgrel`, nothing else: same source, same version, higher
+  build number. `respin.yml` runs daily, compares the date in Alpine's
+  `latest-releases.yaml` and the age of the latest release's newest
+  successful Release run, and when one says so starts Release on the tag,
+  waits for it, smoke test included, and publishes it by calling
+  `publish-stable.yml` with that run. It starts Release rather than calling it
+  because a called workflow numbers its builds from the caller's runs, which
+  would start at 1, below every build already published (ADR 0008).
+  `publish-stable.yml`'s own trigger is unchanged: a by-hand Release run
+  still publishes nothing, since nothing calls it with one.
 - **ISOs are rebuilt with a respin** and attached to the same GitHub release,
   replacing the old ones, so a download is never more than a month behind
-  Alpine.
+  Alpine. Release does that for any run on a release's tag; a tag made before
+  this decision carries a `release.yml` that does not, so its respins publish
+  packages and leave its ISOs as they were.
 
 ### 2. Proposed by a bot, merged by CI
 
@@ -70,7 +72,9 @@ Three tiers, by how much judgement a change needs.
   the same pull request at once instead of waiting for the week; if
   `cargo update` cannot fix it, it opens an issue.
 
-Merged dependency updates reach dev at once and stable at the next release.
+Merged dependency updates reach dev at the next Monday's build, not at once:
+a merge made with the workflow's own token starts no workflow, and dev's
+weekly build is what picks it up. Stable gets them at the next release.
 A security fix is reason enough for a patch release, which stays one
 `gh release create` by hand (the release flow does not change).
 
@@ -97,6 +101,23 @@ A security fix is reason enough for a patch release, which stays one
     `/etc/apk/repositories` from one branch to the next, run by hand and
     offered by Settings, never automatically: moving a branch is
     `apk upgrade --available` and can replace most of a system.
+
+## As built
+
+- The respin was first written to also watch Alpine's `APKINDEX` for a
+  security update to a library our packages link. It does not: the image date
+  and the month are what it reads, which catches point releases, and Alpine's
+  own packages reach systems from Alpine's mirrors without us anyway.
+- A respin rebuilds only our own packages. squint, validity-fprintd, cliamp
+  and `alpymist-keys` keep their own version and `-r0` (CLAUDE.md), and
+  `cargo xtask publish` keeps a file already published under the same name,
+  so theirs on stable change only when their version does.
+- `updates.yml` opens its pull requests with the workflow's token, which
+  starts no `pull_request` run, so it starts CI on the branch itself
+  (`workflow_dispatch` on `ci.yml`). It needs "Allow GitHub Actions to create
+  and approve pull requests" on in the repository's settings.
+- `ci/bump-aport.sh` is the move of a pin, by hand or by the bot: the
+  `pkgver` and the sha512 of each remote source as it downloads.
 
 ## Consequences
 
