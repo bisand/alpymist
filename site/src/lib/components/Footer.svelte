@@ -8,7 +8,7 @@
 		<div class="about">
 			<Mark size={26} />
 			<p>
-				An opinionated desktop on Alpine Linux. Dual-licensed under
+				A Linux distribution built on Alpine. Dual-licensed under
 				<a href="{REPO}/blob/main/LICENSE-MIT">MIT</a> or
 				<a href="{REPO}/blob/main/LICENSE-APACHE">Apache-2.0</a>.
 			</p>
