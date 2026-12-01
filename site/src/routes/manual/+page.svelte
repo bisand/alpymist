@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	import { grouped } from '$lib/manual';
 
 	let { data } = $props();
@@ -6,13 +7,7 @@
 	const groups = $derived(grouped(data.chapters));
 </script>
 
-<svelte:head>
-	<title>The manual — Alpymist</title>
-	<meta
-		name="description"
-		content="How to install Alpymist, find your way around it, and change everything that can be changed."
-	/>
-</svelte:head>
+<Seo title="The manual — Alpymist" description="How to install Alpymist, find your way around it, and change everything that can be changed." />
 
 <article class="prose">
 	<p class="eyebrow">Manual</p>

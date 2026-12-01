@@ -1,13 +1,11 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	import { REPO } from '$lib/site';
 
 	let { data } = $props();
 </script>
 
-<svelte:head>
-	<title>{data.chapter.title} — Alpymist manual</title>
-	<meta name="description" content={data.chapter.summary} />
-</svelte:head>
+<Seo title={`${data.chapter.title} — Alpymist manual`} description={data.chapter.summary} />
 
 <article class="prose">
 	<p class="eyebrow">{data.chapter.group}</p>

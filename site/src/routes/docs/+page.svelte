@@ -1,11 +1,9 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	let { data } = $props();
 </script>
 
-<svelte:head>
-	<title>Decisions — Alpymist</title>
-	<meta name="description" content="How Alpymist is built, and the decisions behind it." />
-</svelte:head>
+<Seo title="Decisions — Alpymist" description="How Alpymist is built, and the decisions behind it." />
 
 <article class="prose">
 	<p class="eyebrow">Decisions</p>

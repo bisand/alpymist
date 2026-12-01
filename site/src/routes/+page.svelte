@@ -1,6 +1,7 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	import Backdrop from '$lib/components/Backdrop.svelte';
-	import { RELEASES, REPO, features, verdicts } from '$lib/site';
+	import { ORIGIN, RELEASES, REPO, features, verdicts } from '$lib/site';
 	import menu from '$lib/assets/shots/menu.webp';
 	import terminals from '$lib/assets/shots/terminals.webp';
 	import vscode from '$lib/assets/shots/vscode.webp';
@@ -97,15 +98,39 @@
 			href: '/docs/'
 		}
 	];
+	const org = {
+		'@type': 'Organization',
+		'@id': 'https://www.bogentech.no/#org',
+		name: 'BogenTech AS',
+		url: 'https://www.bogentech.no',
+		identifier: { '@type': 'PropertyValue', propertyID: 'orgnr', value: '935115086' }
+	};
+	const jsonLd = JSON.stringify({
+		'@context': 'https://schema.org',
+		'@graph': [
+			org,
+			{
+				'@type': 'SoftwareApplication',
+				'@id': `${ORIGIN}/#software`,
+				name: 'Alpymist',
+				description:
+					'A Linux distribution built on Alpine, with a curated Hyprland desktop. Its own apps are drawn with DeniseUI.',
+				url: `${ORIGIN}/`,
+				image: `${ORIGIN}/og.jpg`,
+				operatingSystem: 'Linux',
+				applicationCategory: 'OperatingSystem',
+				downloadUrl: RELEASES,
+				offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+				publisher: { '@id': org['@id'] }
+			}
+		]
+	}).replace(/</g, '\\u003c');
 </script>
 
 <svelte:head>
-	<title>Alpymist — a Linux distribution built on Alpine</title>
-	<meta
-		name="description"
-		content="A Linux distribution built on Alpine, with a curated Hyprland desktop on Wayland: configured once and kept in focus, secure by default, shipped only as signed packages."
-	/>
+	{@html `<script type="application/ld+json">${jsonLd}</script>`}
 </svelte:head>
+<Seo title="Alpymist — a Linux distribution built on Alpine" description="A Linux distribution built on Alpine, with a curated Hyprland desktop on Wayland: configured once and kept in focus, secure by default, shipped only as signed packages." />
 
 <section class="hero">
 	<Backdrop picture />

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	import Shell from '$lib/components/Shell.svelte';
 	import { REPO } from '$lib/site';
 
@@ -19,13 +20,7 @@
 	];
 </script>
 
-<svelte:head>
-	<title>Building from source — Alpymist</title>
-	<meta
-		name="description"
-		content="Build the Alpymist Rust workspace, packages and bootable ISO, and boot it in QEMU."
-	/>
-</svelte:head>
+<Seo title="Building from source — Alpymist" description="Build the Alpymist Rust workspace, packages and bootable ISO, and boot it in QEMU." />
 
 <article class="prose">
 	<p class="eyebrow">Guide</p>

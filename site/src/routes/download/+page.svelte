@@ -1,17 +1,12 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	import Shell from '$lib/components/Shell.svelte';
 	import { ALPINE_VERSION, DEV_PKGS, KEY_NAME, PKGS, RELEASES, REPO } from '$lib/site';
 
 	let { data } = $props();
 </script>
 
-<svelte:head>
-	<title>Download — Alpymist</title>
-	<meta
-		name="description"
-		content="Download the Alpymist installer image, or add the signed package repository to Alpine Linux. How upgrades and the stable and dev channels work."
-	/>
-</svelte:head>
+<Seo title="Download — Alpymist" description="Download the Alpymist installer image, or add the signed package repository to Alpine Linux. How upgrades and the stable and dev channels work." />
 
 <div class="wrap page">
 	<header class="intro">

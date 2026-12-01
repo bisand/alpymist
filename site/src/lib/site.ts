@@ -97,3 +97,5 @@ export const features = [
 		adr: '0018-guest-graphics'
 	}
 ];
+
+export const ORIGIN = 'https://alpymist.org';

@@ -7,11 +7,6 @@
 	let { children } = $props();
 </script>
 
-<svelte:head>
-	<meta property="og:site_name" content="Alpymist" />
-	<meta property="og:url" content="https://alpymist.org{page.url.pathname}" />
-</svelte:head>
-
 <a class="skip" href="#main">Skip to content</a>
 <Header overlay={page.url.pathname === '/'} />
 <main id="main">
