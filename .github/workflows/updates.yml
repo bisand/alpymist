@@ -12,12 +12,12 @@ name: Updates
 # - alpine: a newer Alpine branch than ours. An issue with the checklist;
 #   moving branch is a version of ours, decided by hand.
 #
-# Pull requests opened with the workflow's token start no pull_request run,
-# so each starts CI on its branch itself. Its merges start no Dev run either:
-# Dev's Monday build picks them up.
-#
-# Needs "Allow GitHub Actions to create and approve pull requests" on in the
-# repository's settings.
+# Branches, pull requests and auto-merge are the Alpymist Updates app's, with
+# a token made for each run: what the workflow's own token opens is held for
+# approval before CI runs, and what it merges starts no Dev run. The app's
+# client ID is the variable UPDATES_APP_CLIENT_ID and its key the secret
+# UPDATES_APP_KEY; it may write contents and pull requests of this repository
+# and nothing else.
 on:
   schedule:
     - cron: '23 3 * * *'
@@ -41,12 +41,17 @@ jobs:
   crates:
     name: Crates
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-      pull-requests: write
-      actions: write
     steps:
+      - uses: actions/create-github-app-token@v3
+        id: app
+        with:
+          client-id: ${{ vars.UPDATES_APP_CLIENT_ID }}
+          private-key: ${{ secrets.UPDATES_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app.outputs.token }}
       - uses: dtolnay/rust-toolchain@1.96
         id: rust
       # A tool of CI's, not a dependency of the workspace (ADR 0023).
@@ -57,7 +62,7 @@ jobs:
       - name: Update
         env:
           RUSTUP_TOOLCHAIN: ${{ steps.rust.outputs.name }}
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
           EVENT: ${{ github.event_name }}
         run: |
           set -eu
@@ -84,24 +89,28 @@ jobs:
               --body "Every crate moved inside the ranges the manifests declare. ${advisory:+Started by an advisory against the lockfile on main.} Merges itself when CI is green (ADR 0031)."
           fi
           gh pr merge "$branch" --rebase --auto
-          gh workflow run ci.yml --ref "$branch"
           [ -z "$still" ] || { echo "an advisory that cargo update cannot fix"; exit 1; }
 
   pins:
     name: Pins
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-      pull-requests: write
-      actions: write
     steps:
+      - uses: actions/create-github-app-token@v3
+        id: app
+        with:
+          client-id: ${{ vars.UPDATES_APP_CLIENT_ID }}
+          private-key: ${{ secrets.UPDATES_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app.outputs.token }}
       - uses: dtolnay/rust-toolchain@1.96
         id: rust
       - name: Upstream releases
         env:
           RUSTUP_TOOLCHAIN: ${{ steps.rust.outputs.name }}
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -eu
           # One pull request per move, left alone once it is open.
@@ -109,7 +118,6 @@ jobs:
             git push -qf origin "$1"
             if [ -z "$(gh pr list --head "$1" --state all --json number -q '.[].number')" ]; then
               gh pr create --head "$1" --title "$2" --body "$3"
-              gh workflow run ci.yml --ref "$1"
             fi
           }
           fetched=$(sed -n 's/^FETCHED=" *\(.*[^ ]\) *"$/\1/p' ci/build-packages.sh)
