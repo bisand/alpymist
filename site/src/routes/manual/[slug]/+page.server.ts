@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { render } from '$lib/docs';
-import { chapters } from '$lib/manual';
+import { render } from '#lib/docs.ts';
+import { chapters } from '#lib/manual.ts';
 
 export function entries() {
 	return chapters.map(({ slug }) => ({ slug }));

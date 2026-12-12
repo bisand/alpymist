@@ -1,4 +1,4 @@
-import { chapters } from '$lib/manual';
+import { chapters } from '#lib/manual.ts';
 
 // Titles and groups for the chapter list; each chapter's body is rendered
 // into its own page at build time.

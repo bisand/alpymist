@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
-	import Shell from '$lib/components/Shell.svelte';
-	import { REPO } from '$lib/site';
+	import Seo from '#lib/components/Seo.svelte';
+	import Shell from '#lib/components/Shell.svelte';
+	import { REPO } from '#lib/site.ts';
 
 	const layout = [
 		[

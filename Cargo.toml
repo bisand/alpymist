@@ -88,18 +88,18 @@ denise-winit = "0.33"
 bytemuck = "1"
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 jpeg-encoder = { version = "0.7.1", default-features = false, features = ["std"] }
-libloading = "0.8"
+libloading = "0.9"
 png = "0.18"
 quick-xml = "0.41"
 rustix = { version = "1", default-features = false, features = ["std"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-signal-hook = "0.3"
+signal-hook = "0.4"
 toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
 wayland-client = "0.31"
 wayland-protocols = { version = "0.32", features = ["client", "staging", "unstable"] }
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }
-xkbcommon = { version = "0.8", default-features = false }
+xkbcommon = { version = "0.9", default-features = false }
 zeroize = "1"
 zune-core = "0.5"
 zune-jpeg = "0.5"

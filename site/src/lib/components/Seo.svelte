@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { ORIGIN } from '$lib/site';
+	import { ORIGIN } from '#lib/site.ts';
 
 	let { title, description }: { title: string; description: string } = $props();
 	const url = $derived(`${ORIGIN}${page.url.pathname}`);

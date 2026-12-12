@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
-	import { grouped } from '$lib/manual';
+	import Seo from '#lib/components/Seo.svelte';
+	import { grouped } from '#lib/manual.ts';
 
 	let { data } = $props();
 

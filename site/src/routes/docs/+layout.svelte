@@ -1,5 +1,5 @@
 <script lang="ts">
-	import DocsNav from '$lib/components/DocsNav.svelte';
+	import DocsNav from '#lib/components/DocsNav.svelte';
 
 	let { data, children } = $props();
 </script>

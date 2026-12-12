@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { grouped } from '$lib/manual';
+	import { grouped } from '#lib/manual.ts';
 
 	let { data, children } = $props();
 
