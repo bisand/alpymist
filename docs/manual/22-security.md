@@ -20,12 +20,22 @@ practice.
 | Clipboard history | Off |
 | A fingerprint, at the lock screen, at administrator prompts and at login | Off, each |
 | Secrets | In a keyring encrypted with your login password |
+| Your home directory | Closed to other accounts; see below for a system installed before December 2026 |
+| Network protocols no desktop uses, such as SCTP and RDS | Not loaded because a program asks; see below |
 | Locking when the screen turns off | Off: see below |
 
 That last one is the default to change on any machine that leaves the house:
 Settings › Screensaver › *Lock when the screen turns off*. Disk encryption is
 chosen in the installer and cannot be added afterwards without installing
 again.
+
+On a system installed before December 2026, `chmod 700 ~` closes your home directory to
+other accounts. Upgrading does not do it for you, since you may be sharing
+something from there.
+
+A server or a lab may want one of the protocols in
+`/usr/lib/modprobe.d/alpymist.conf`. `doas modprobe sctp` loads one until the
+next start, and its name on a line in `/etc/modules` loads it at every start.
 
 ## Becoming administrator
 
