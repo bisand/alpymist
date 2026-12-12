@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import Mark from '$lib/components/Mark.svelte';
+	import Mark from '#lib/components/Mark.svelte';
 </script>
 
 <svelte:head>

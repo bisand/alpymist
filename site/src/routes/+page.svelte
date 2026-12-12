@@ -1,15 +1,15 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
-	import Backdrop from '$lib/components/Backdrop.svelte';
-	import { ORIGIN, RELEASES, REPO, features, verdicts } from '$lib/site';
-	import menu from '$lib/assets/shots/menu.webp';
-	import terminals from '$lib/assets/shots/terminals.webp';
-	import vscode from '$lib/assets/shots/vscode.webp';
-	import libreoffice from '$lib/assets/shots/libreoffice.webp';
-	import appearance from '$lib/assets/shots/settings-appearance.webp';
-	import displays from '$lib/assets/shots/settings-displays.webp';
-	import saver from '$lib/assets/shots/saver-mountains.webp';
-	import lock from '$lib/assets/shots/lock.webp';
+	import Seo from '#lib/components/Seo.svelte';
+	import Backdrop from '#lib/components/Backdrop.svelte';
+	import { ORIGIN, RELEASES, REPO, features, verdicts } from '#lib/site.ts';
+	import menu from '#lib/assets/shots/menu.webp';
+	import terminals from '#lib/assets/shots/terminals.webp';
+	import vscode from '#lib/assets/shots/vscode.webp';
+	import libreoffice from '#lib/assets/shots/libreoffice.webp';
+	import appearance from '#lib/assets/shots/settings-appearance.webp';
+	import displays from '#lib/assets/shots/settings-displays.webp';
+	import saver from '#lib/assets/shots/saver-mountains.webp';
+	import lock from '#lib/assets/shots/lock.webp';
 
 	// Captured with grim from a ThinkPad X1 Carbon on the dev channel, except
 	// the lock screen: a session lock shows nothing else while it is up, so it

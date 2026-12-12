@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Mark from './Mark.svelte';
-	import { PKGS, REPO } from '$lib/site';
+	import { PKGS, REPO } from '#lib/site.ts';
 </script>
 
 <footer>

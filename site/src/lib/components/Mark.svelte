@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { markPath, mistPath } from '$lib/mark';
+	import { markPath, mistPath } from '#lib/mark.ts';
 
 	let { size = 28, title = '' }: { size?: number; title?: string } = $props();
 </script>

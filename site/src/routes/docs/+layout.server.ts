@@ -1,4 +1,4 @@
-import { adrs } from '$lib/docs';
+import { adrs } from '#lib/docs.ts';
 
 // Only titles and summaries go to the browser; each record's body is rendered
 // into its own page at build time.

@@ -1,6 +1,6 @@
-import { adrs } from '$lib/docs';
-import { chapters } from '$lib/manual';
-import { ORIGIN, nav } from '$lib/site';
+import { adrs } from '#lib/docs.ts';
+import { chapters } from '#lib/manual.ts';
+import { ORIGIN, nav } from '#lib/site.ts';
 
 export const prerender = true;
 

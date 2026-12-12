@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { HEIGHT, WIDTH, palette, scene } from '$lib/scenery';
+	import { HEIGHT, WIDTH, palette, scene } from '#lib/scenery.ts';
 
-	import milkyWay from '$lib/assets/milky-way.webp';
+	import milkyWay from '#lib/assets/milky-way.webp';
 
 	// With `picture`, Alpymist's own picture — the one the boot menus, the
 	// splash, the login screen and the lock show — is laid over the drawn

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
-	import { REPO } from '$lib/site';
+	import Seo from '#lib/components/Seo.svelte';
+	import { REPO } from '#lib/site.ts';
 
 	let { data } = $props();
 </script>

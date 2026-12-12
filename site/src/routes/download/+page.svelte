@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
-	import Shell from '$lib/components/Shell.svelte';
-	import { ALPINE_VERSION, DEV_PKGS, KEY_NAME, PKGS, RELEASES, REPO } from '$lib/site';
+	import Seo from '#lib/components/Seo.svelte';
+	import Shell from '#lib/components/Shell.svelte';
+	import { ALPINE_VERSION, DEV_PKGS, KEY_NAME, PKGS, RELEASES, REPO } from '#lib/site.ts';
 
 	let { data } = $props();
 </script>

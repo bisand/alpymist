@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { adrs, render } from '$lib/docs';
+import { adrs, render } from '#lib/docs.ts';
 
 export function entries() {
 	return adrs.map(({ slug }) => ({ slug }));
