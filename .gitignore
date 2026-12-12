@@ -5,3 +5,5 @@
 *.qcow2
 .DS_Store
 /target-docker
+*.pem
+*.env*
