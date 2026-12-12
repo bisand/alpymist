@@ -99,8 +99,9 @@ enum Command {
     /// Check what the workspace depends on that is not ours.
     ///
     /// Every locked package has to come from crates.io, and every third-party
-    /// crate a manifest names has to be on the list in xtask/src/deps.rs,
-    /// which is what CI runs (ADR 0023).
+    /// crate a manifest names has to be on the list in xtask/src/deps.rs, and
+    /// the packages may compile no more third-party crates than it allows.
+    /// CI runs it (ADR 0023).
     Deps {
         /// The workspace to check.
         #[arg(long, default_value = ".")]

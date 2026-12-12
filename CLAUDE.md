@@ -85,11 +85,14 @@ As little as possible that is not ours, from crates.io, and well known.
 `cargo xtask deps` fails on a locked package from anywhere else, on a
 third-party crate a manifest names that `ALLOWED` does not, on one `ALLOWED`
 names that nothing uses, on a member that gives a crate a version of its own
-and not `workspace = true`, and on a lockfile grown past `LOCKED`. Every
+and not `workspace = true`, and on the packages compiling more third-party
+crates than `SHIPPED`. That count is `cargo tree` over the groups and
+features in `ci/build-programs.sh`, for musl on both architectures: a crate
+only the desktop preview or another platform locks is not in it. Every
 third-party crate is declared once, in `[workspace.dependencies]`. Denise's
 crates are ours and listed by name in `OURS`, never by prefix. Adding a line
 to make the check pass is not the fix when something of ours, or something
-already there, does the job; raising `LOCKED` wants a reason too. See
+already there, does the job; raising `SHIPPED` wants a reason too. See
 [ADR 0023](docs/adr/0023-dependencies.md).
 
 **Two lists of independent packages must agree.** `INDEPENDENT` in

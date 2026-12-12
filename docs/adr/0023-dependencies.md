@@ -71,3 +71,30 @@ with whatever features that member adds. `png = "0.17"` had been written in
 seventeen manifests and `toml` in eleven, with three lists of features; that
 is how a workspace comes to lock two versions of a thing without anybody
 choosing to.
+
+## Addendum, 2026-12-12: what ships is counted, not what is locked
+
+`LOCKED` capped the whole lockfile, and above said why it could do no better:
+what a package links "takes every aport's build line and a target to work
+out". Since ADR 0006's addendum of 2026-10-04 there is one build line, in
+two groups, in `ci/build-programs.sh`, and the check reads it there. For
+each group, with its features, and for `aarch64-unknown-linux-musl` and
+`x86_64-unknown-linux-musl`, `cargo tree` lists what is compiled, build
+scripts and proc-macros included; every version of every third-party crate
+in any of those is counted, and `SHIPPED` caps it. It replaces `LOCKED`.
+
+What prompted it: the lockfile had grown from 266 to 268 because
+anstyle-query, anstyle-wincon and polling moved to windows-sys 0.101 while
+the rest stayed on 0.61. Two crates only Windows compiles failed the weekly
+`cargo update` for a week, and held back serde_json 1.0.157 and its fixes
+for three advisories. Of the 268, the packages compile 94; the rest are the
+desktop preview's winit and what it brings, and other platforms' crates,
+none of them on a machine. A figure that moves with those asks a person
+about the wrong crates and says nothing about the ones that matter.
+
+What was given up: a crate only the preview, a test or another platform
+needs no longer has to be argued for by count. It is still compiled on a
+developer's machine and in CI's lint job, and its build script runs there.
+`ALLOWED` still names every crate a manifest names, and the lockfile's size
+is still printed. ADR 0031's "`LOCKED` growing fails it" now means
+`SHIPPED`.

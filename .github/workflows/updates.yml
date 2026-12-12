@@ -4,7 +4,7 @@ name: Updates
 #
 # - crates: `cargo update` inside the manifests' ranges every Sunday, and at
 #   once when `cargo audit` finds an advisory against main's lockfile. A pull
-#   request that merges itself when CI is green. LOCKED growing fails it, on
+#   request that merges itself when CI is green. SHIPPED growing fails it, on
 #   purpose: that wants a person and a reason.
 # - pins: a newer upstream release of an aport in FETCHED, or a newer minor
 #   version of DeniseUI. A pull request with the new pin, for a person to
