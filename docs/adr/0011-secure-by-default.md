@@ -171,3 +171,33 @@ the session's log as one about an "Unknown application"; and a terminal
 stopped for twenty-five seconds, asked about as not responding, with
 Hyprland still running. Read in the source and not seen: that the last
 of those ends Hyprland without the script, and the safe mode's dialog.
+
+## Addendum — 2026-12-12: what Alpine leaves open and nothing here uses
+
+The packages of a standard install were gone through for what an account, or
+something on the network, can reach and no default uses. Nothing listens,
+root is locked, and most of the kernel's hardening is on in `linux-lts` or in
+Alpine's `00-alpine.conf`. Three things were not, and are now:
+
+- **Protocols loaded because a program asked.** Opening a socket of a kind
+  the kernel does not have makes it load the module, for any account.
+  `/usr/lib/modprobe.d/alpymist.conf` stops that for 13 protocols a desktop has
+  no use for, RDS, SCTP, TIPC and AF_RXRPC among them, which is where local
+  root holes have kept turning up. `blacklist` was chosen over
+  `install … /bin/false` so that root can still load one by its name. Left
+  alone: `af_alg` (iwd), `qrtr` (Qualcomm's Wi-Fi), vsock (virtual machines),
+  Bluetooth and PPP.
+- **Kernel settings.** `/usr/lib/sysctl.d/50-alpymist.conf` turns on
+  `fs.protected_fifos` and `fs.protected_regular`, turns off typing into the
+  terminal a program was started from (`dev.tty.legacy_tiocsti`), and refuses
+  ICMP redirects on every interface: Alpine sets `conf.all` alone, and with
+  that an interface still took them, tried on 6.18.
+- **Home directories.** busybox's `adduser` makes them readable by every
+  account. The installer closes the one it makes. One that exists already is
+  left as it is, because its owner may be sharing from it.
+
+Both files are read before `/etc`'s own, so each can be changed there.
+
+Looked at and left: the set-user-ID programs, which belong to Alpine's
+packages and would be put back by their next upgrade; a firewall, while
+nothing listens; and locking when the screen turns off, which ADR 0009 decided.

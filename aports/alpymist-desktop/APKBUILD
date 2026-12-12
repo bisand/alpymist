@@ -313,6 +313,11 @@ package() {
 	# The screen's and the keyboard's light, to the video group; see the file.
 	install -Dm644 "$builddir"/desktop/udev/91-alpymist-backlight.rules \
 		"$pkgdir"/usr/lib/udev/rules.d/91-alpymist-backlight.rules
+	# Kernel settings, and protocols no program may have it load; see the files.
+	install -Dm644 "$builddir"/desktop/sysctl/50-alpymist.conf \
+		"$pkgdir"/usr/lib/sysctl.d/50-alpymist.conf
+	install -Dm644 "$builddir"/desktop/modprobe/alpymist.conf \
+		"$pkgdir"/usr/lib/modprobe.d/alpymist.conf
 	_skel desktop "$pkgdir"
 }
 

@@ -688,6 +688,18 @@ pub fn build(a: &Answers) -> Result<Plan, PlanError> {
             &a.username,
         ],
     ));
+    // adduser leaves a home open to every other account and to every service
+    // that runs as one.
+    steps.push(Step::new(
+        "Closing your home directory to others",
+        &[
+            "chroot",
+            ROOT,
+            "chmod",
+            "700",
+            &format!("/home/{}", a.username),
+        ],
+    ));
     // Without a password the account stays locked, as `adduser -D` leaves it.
     // Feeding chpasswd an empty one would instead allow logging in with none.
     if !a.password.is_empty() {
@@ -1181,6 +1193,18 @@ mod tests {
             "{:?}",
             add.argv
         );
+    }
+
+    #[test]
+    fn a_new_home_is_closed_to_other_accounts() {
+        let plan = build(&answers()).unwrap();
+        let close = step(&plan, "Closing your home");
+        let home = format!("/home/{}", answers().username);
+        assert_eq!(close.argv, ["chroot", "/mnt", "chmod", "700", &home]);
+        assert!(!close.may_fail);
+        let t = titles(&answers());
+        let at = |n: &str| t.iter().position(|s| s.contains(n)).unwrap();
+        assert!(at("Closing your home") > at("Creating your account"));
     }
 
     /// Otherwise the installed system could never be updated.
