@@ -5,13 +5,14 @@
 //! from anywhere but crates.io, when a manifest names a third-party crate
 //! that [`ALLOWED`] does not, when [`ALLOWED`] names one nothing uses any
 //! more, when a member gives a crate a version of its own and not the
-//! workspace's, and when the lockfile has grown past [`LOCKED`]. So a new dependency
-//! is an edit here, with its reason beside it, and not a side effect of
-//! another change.
+//! workspace's, and when the packages compile more third-party crates than
+//! [`SHIPPED`]. So a new dependency is an edit here, with its reason beside
+//! it, and not a side effect of another change.
 //!
 //! Both files are read a line at a time. `Cargo.lock` is written by cargo and
 //! the manifests by us, and a TOML parser would be a dependency of the check
-//! on dependencies.
+//! on dependencies. What the packages compile is cargo's to say, and
+//! `cargo tree` says it.
 
 use crate::error::{Context, Result, bail, ensure};
 use std::collections::{BTreeMap, BTreeSet};
@@ -82,24 +83,20 @@ const ALLOWED: [(&str, &str); 19] = [
     ("zune-jpeg", "decoding the boot picture, in pure Rust"),
 ];
 
-/// How many third-party packages `Cargo.lock` may hold. Not what ships, which
-/// is about half of it: the desktop preview's winit is most of the rest. A
-/// crude figure, but one that cannot grow without being edited here. When the
-/// lockfile shrinks, bring it down.
+/// How many third-party crates the packages may compile: every version of
+/// every crate that `ci/build-programs.sh`'s groups build, with their
+/// features, for any of [`TARGETS`], build scripts and proc-macros among
+/// them. What the desktop preview and other platforms lock is not counted;
+/// it is never built for a machine. When it shrinks, bring it down.
 ///
-/// smithay-client-toolkit is still among them, with calloop and the cursor
-/// themes: winit wants it, under the desktop preview. Nothing that ships
-/// links it (ADR 0026).
-///
-/// 262 became 266 in December 2026: `DeniseUI` 0.33's skrifa 0.50 brings yoke,
-/// zerofrom and their derives, `stable_deref_trait`, synstructure and foldhash,
-/// and wasm-bindgen-futures 0.4.80 names tokio, which only a wasm build of
-/// winit would compile. Four went the other way, getrandom 0.3 among them.
-///
-/// 266 became 268 the same month: anstyle-query, anstyle-wincon and polling
-/// moved to windows-sys 0.101 while the rest stayed on 0.61, so windows-sys
-/// and windows-link are each locked twice. Only a Windows build compiles them.
-const LOCKED: usize = 268;
+/// 94 in December 2026, linux-raw-sys and `miniz_oxide` each in two versions.
+const SHIPPED: usize = 94;
+
+/// What the packages are built for.
+const TARGETS: [&str; 2] = ["aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl"];
+
+/// The script the packages build their programs with, and so what ships.
+const BUILD_PROGRAMS: &str = "ci/build-programs.sh";
 
 /// Check the workspace at `root` against all of the above.
 pub fn deps(root: &Path) -> Result<()> {
@@ -137,10 +134,12 @@ pub fn deps(root: &Path) -> Result<()> {
             ));
         }
     }
-    if third_party > LOCKED {
+    let shipped = shipped(root, &members)?;
+    if shipped.len() > SHIPPED {
         wrong.push(format!(
-            "Cargo.lock holds {third_party} third-party packages, and {LOCKED} is the most \
-             it may; take the new ones out, or raise LOCKED in xtask/src/deps.rs and say why"
+            "the packages compile {} third-party crates, and {SHIPPED} is the most they \
+             may; take the new ones out, or raise SHIPPED in xtask/src/deps.rs and say why",
+            shipped.len()
         ));
     }
     if !wrong.is_empty() {
@@ -151,11 +150,84 @@ pub fn deps(root: &Path) -> Result<()> {
         .keys()
         .filter(|n| !members.contains(*n) && !OURS.contains(&n.as_str()))
         .count();
-    println!("{direct} third-party crates named, {third_party} locked, all from crates.io");
-    if third_party < LOCKED {
-        println!("LOCKED in xtask/src/deps.rs is {LOCKED}; it can come down to {third_party}");
+    println!(
+        "{direct} third-party crates named, {} compiled into the packages, \
+         {third_party} locked, all from crates.io",
+        shipped.len()
+    );
+    if shipped.len() < SHIPPED {
+        println!(
+            "SHIPPED in xtask/src/deps.rs is {SHIPPED}; it can come down to {}",
+            shipped.len()
+        );
     }
     Ok(())
+}
+
+/// Every third-party crate, as its name and version, that the packages'
+/// builds compile for any of [`TARGETS`].
+fn shipped(root: &Path, members: &BTreeSet<String>) -> Result<BTreeSet<String>> {
+    let script = read(&root.join(BUILD_PROGRAMS))?;
+    let mut out = BTreeSet::new();
+    for group in groups(&script)? {
+        for target in TARGETS {
+            let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+            let tree = std::process::Command::new(cargo)
+                .current_dir(root)
+                .args(["tree", "--locked", "--prefix", "none", "-e", "normal,build"])
+                .args(["--target", target])
+                .args(&group)
+                .output()
+                .context("running cargo tree")?;
+            ensure!(
+                tree.status.success(),
+                "cargo tree --target {target} {} failed:\n{}",
+                group.join(" "),
+                String::from_utf8_lossy(&tree.stderr)
+            );
+            out.extend(
+                compiled(&String::from_utf8_lossy(&tree.stdout))
+                    .filter(|(name, _)| !members.contains(name) && !OURS.contains(&name.as_str()))
+                    .map(|(name, version)| format!("{name} {version}")),
+            );
+        }
+    }
+    Ok(out)
+}
+
+/// The arguments each of `build-programs.sh`'s groups is built with: its
+/// packages, and the console's features.
+fn groups(script: &str) -> Result<[Vec<String>; 2]> {
+    let words = |var: &str| {
+        shell_words(script, var).with_context(|| format!("{BUILD_PROGRAMS} sets no {var}"))
+    };
+    let packages = |var: &str| -> Result<Vec<String>> {
+        Ok(words(var)?
+            .into_iter()
+            .flat_map(|p| ["-p".to_owned(), p])
+            .collect())
+    };
+    let mut console = words("BARE")?;
+    console.extend(packages("CONSOLE")?);
+    Ok([packages("DESKTOP")?, console])
+}
+
+/// The words of `VAR="…"` in a shell script, the value spanning lines or not.
+fn shell_words(script: &str, var: &str) -> Option<Vec<String>> {
+    let script = format!("\n{script}");
+    let (_, after) = script.split_once(&format!("\n{var}=\""))?;
+    let (value, _) = after.split_once('"')?;
+    Some(value.split_whitespace().map(str::to_owned).collect())
+}
+
+/// The crates in `cargo tree --prefix none`'s output, as name and version.
+fn compiled(tree: &str) -> impl Iterator<Item = (String, String)> + '_ {
+    tree.lines().filter_map(|line| {
+        let mut words = line.split_whitespace();
+        let name = words.next()?;
+        let version = words.next()?.strip_prefix('v')?;
+        Some((name.to_owned(), version.to_owned()))
+    })
 }
 
 /// Everything that breaks the rule, each as a line to print.
@@ -332,8 +404,8 @@ fn read(path: &Path) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::{
-        ALLOWED, CRATES_IO, Locked, OURS, dependencies, deps, locked, package_name, problems,
-        workspace_members,
+        ALLOWED, CRATES_IO, Locked, OURS, compiled, dependencies, deps, groups, locked,
+        package_name, problems, workspace_members,
     };
     use std::collections::{BTreeMap, BTreeSet};
     use std::path::Path;
@@ -493,6 +565,51 @@ workspace = true
         assert_eq!(wrong.len(), 2, "{wrong:#?}");
         assert!(wrong[0].starts_with("denise-extras is named by alpymist"));
         assert!(wrong[1].starts_with("left-pad is named by alpymist"));
+    }
+
+    #[test]
+    fn the_groups_are_built_as_the_script_builds_them() {
+        let script = "set -eu\n\nDESKTOP=\"\n\talpymist\n\talpymist-menu\n\"\n\
+                      CONSOLE=\"\n\talpymist-greeter\n\"\n\
+                      # How the console programs are built.\n\
+                      BARE=\"--no-default-features --features drm\"\n";
+        let [desktop, console] = groups(script).unwrap();
+        assert_eq!(desktop, ["-p", "alpymist", "-p", "alpymist-menu"]);
+        assert_eq!(
+            console,
+            [
+                "--no-default-features",
+                "--features",
+                "drm",
+                "-p",
+                "alpymist-greeter"
+            ]
+        );
+        let gone = groups("DESKTOP=\"alpymist\"\nBARE=\"\"\n")
+            .unwrap_err()
+            .to_string();
+        assert!(gone.contains("sets no CONSOLE"), "{gone}");
+    }
+
+    #[test]
+    fn a_tree_line_is_a_crate_and_its_version() {
+        let tree = "alpymist-menu v0.6.1 (/src/crates/alpymist-menu)\nserde v1.0.230\n\
+                    serde_derive v1.0.230 (proc-macro)\nlibc v0.2.191 (*)\n\n\
+                    [build-dependencies]\n";
+        let found: Vec<(String, String)> = compiled(tree).collect();
+        let found: Vec<(&str, &str)> = found
+            .iter()
+            .map(|(n, v)| (n.as_str(), v.as_str()))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                ("alpymist-menu", "0.6.1"),
+                ("serde", "1.0.230"),
+                ("serde_derive", "1.0.230"),
+                ("libc", "0.2.191"),
+            ]
+        );
     }
 
     #[test]
