@@ -95,7 +95,11 @@ const ALLOWED: [(&str, &str); 19] = [
 /// zerofrom and their derives, `stable_deref_trait`, synstructure and foldhash,
 /// and wasm-bindgen-futures 0.4.80 names tokio, which only a wasm build of
 /// winit would compile. Four went the other way, getrandom 0.3 among them.
-const LOCKED: usize = 266;
+///
+/// 266 became 268 the same month: anstyle-query, anstyle-wincon and polling
+/// moved to windows-sys 0.101 while the rest stayed on 0.61, so windows-sys
+/// and windows-link are each locked twice. Only a Windows build compiles them.
+const LOCKED: usize = 268;
 
 /// Check the workspace at `root` against all of the above.
 pub fn deps(root: &Path) -> Result<()> {
