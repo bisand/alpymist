@@ -1,0 +1,11 @@
+# Alpymist: nobody on the network may tell this machine to send its IPv6
+# traffic another way, on any interface.
+#
+# desktop/sysctl/50-alpymist.conf says so for interfaces made after it is
+# read. One there already, a dock's network adapter as much as the built-in
+# one, keeps the kernel's own answer, which is yes, so each is told here as it
+# appears. %k is its name at that moment, before any rule renames it.
+#
+# To allow it, put an empty file of this name in /etc/udev/rules.d and set
+# what you want in /etc/sysctl.d. See ADR 0011.
+ACTION=="add", SUBSYSTEM=="net", SYSCTL{net/ipv6/conf/%k/accept_redirects}="0"

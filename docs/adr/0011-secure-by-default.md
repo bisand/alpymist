@@ -201,3 +201,16 @@ Both files are read before `/etc`'s own, so each can be changed there.
 Looked at and left: the set-user-ID programs, which belong to Alpine's
 packages and would be put back by their next upgrade; a firewall, while
 nothing listens; and locking when the screen turns off, which ADR 0009 decided.
+
+## Addendum — 2026-12-13: a redirect refused on every interface, and not on `eth0`
+
+The addendum above says ICMP redirects are refused on every interface. The
+file named `default` and `eth0`, and a laptop on a dock has an `eth1` before
+that file is read: it still took IPv6 ones, seen on the X1 the day after. The
+kernel gives `default` only to an interface made later, and IPv6, unlike
+IPv4, does not hand it on to those there already.
+
+`/usr/lib/udev/rules.d/92-alpymist-network.rules` now tells each interface as
+it appears, whatever its name, and the `eth0` line is gone. A list of names
+was the other way; it would have been wrong again at the next adapter, and
+busybox's `sysctl` complains of each name a machine does not have.
