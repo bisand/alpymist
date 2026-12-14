@@ -357,7 +357,7 @@ fn run(cli: &Cli) -> Result<(), Box<dyn std::error::Error>> {
         Command::Base { action: None } => base::show(&env),
         Command::Base {
             action: Some(BaseAction::Upgrade),
-        } => base::upgrade(&all, &env),
+        } => base::upgrade(&env),
         Command::Guest {
             state: None,
             no_upgrade: _,
