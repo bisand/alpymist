@@ -207,8 +207,11 @@ pub const GREETD_SERVICE: &str = "# Written by the Alpymist installer: the deskt
 /// all of memory by DMA. See ADR 0012. `loglevel=3` as the live image has
 /// it: only errors reach the console, which `quiet` alone still lets warnings
 /// do until `OpenRC`'s dmesg service turns it down, and those showed through
-/// between the boot splash and the login screen.
-pub const KERNELOPTS: &str = "quiet loglevel=3 intel_iommu=on";
+/// between the boot splash and the login screen. `console=tty0` because an ARM
+/// machine's firmware may name a serial port as the console, as virtual
+/// machines' does, and the disk's passphrase is then asked for there, with
+/// nothing on the screen and the keyboard ignored. It is x86's own default.
+pub const KERNELOPTS: &str = "quiet loglevel=3 intel_iommu=on console=tty0";
 
 /// The device-mapper name of the unlocked root, which `setup-disk` expects.
 const CRYPT_NAME: &str = "root";
@@ -1370,7 +1373,7 @@ mod tests {
     }
 
     #[test]
-    fn the_iommu_is_on_so_a_device_let_in_cannot_reach_all_of_memory() {
+    fn the_kernel_is_given_the_iommu_a_quiet_boot_and_the_screen_as_console() {
         let plan = build(&answers()).unwrap();
         let disk = step(&plan, "Installing the base system and bootloader");
         let opts = disk
@@ -1387,6 +1390,12 @@ mod tests {
         assert!(
             opts.split_whitespace().any(|o| o == "loglevel=3"),
             "as the live image boots: {opts}"
+        );
+        // The last one named is /dev/console, where the passphrase is asked.
+        assert_eq!(
+            opts.split_whitespace().rfind(|o| o.starts_with("console=")),
+            Some("console=tty0"),
+            "{opts}"
         );
     }
 
