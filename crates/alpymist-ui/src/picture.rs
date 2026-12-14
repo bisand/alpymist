@@ -66,7 +66,9 @@ impl Picture {
             png::ColorType::Rgb => buf,
             // Over black: nothing shown this way has anything behind it.
             png::ColorType::Rgba => buf
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .flat_map(|p| {
                     let a = u16::from(p[3]);
                     let over = |c: u8| u8::try_from(u16::from(c) * a / 255).unwrap_or(c);
@@ -75,7 +77,9 @@ impl Picture {
                 .collect(),
             png::ColorType::Grayscale => buf.iter().flat_map(|&g| [g, g, g]).collect(),
             png::ColorType::GrayscaleAlpha => buf
-                .chunks_exact(2)
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .flat_map(|p| [p[0], p[0], p[0]])
                 .collect(),
             png::ColorType::Indexed => return Err("a palette PNG was not expanded".into()),
@@ -155,7 +159,7 @@ impl Picture {
         let mut wide = vec![0.0_f32; (last - first).checked_mul(dst_w)?.checked_mul(3)?];
         for (row, out) in (first..last).zip(wide.chunks_exact_mut(dst_w * 3)) {
             let src = &self.rgb[row * src_w * 3..(row + 1) * src_w * 3];
-            for (tap, px) in across.iter().zip(out.chunks_exact_mut(3)) {
+            for (tap, px) in across.iter().zip(out.as_chunks_mut::<3>().0) {
                 for (k, w) in tap.weights.iter().enumerate() {
                     let at = (tap.start + k) * 3;
                     for c in 0..3 {

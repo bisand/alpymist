@@ -14,10 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Pinned to match Alpine 3.24's Rust and rust-toolchain.toml (ADR 0005).
-      - uses: dtolnay/rust-toolchain@1.96
-        with:
-          components: rustfmt, clippy
+      - run: rustup toolchain install # the one rust-toolchain.toml names
       - uses: Swatinem/rust-cache@v2
       # alpymist-menu reads keymaps through libxkbcommon; alpymist-lock checks
       # passwords through libpam.
@@ -53,7 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.96
+      - run: rustup toolchain install # the one rust-toolchain.toml names
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ". -> target/standalone"

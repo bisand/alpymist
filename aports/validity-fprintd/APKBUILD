@@ -24,7 +24,7 @@ license="MIT"
 # ships the D-Bus policy and polkit actions fprintd otherwise does. pam_fprintd
 # is fprintd-pam, which does not need fprintd.
 depends="dbus polkit !fprintd"
-makedepends="cargo libusb-dev"
+makedepends="libusb-dev"
 subpackages="$pkgname-doc $pkgname-openrc"
 # !check: the test suite runs in validity-fprintd's own CI
 # net: cargo fetches the crates
@@ -38,7 +38,7 @@ _bins="validity-fprintd validity-probe validity-session validity-db
 
 prepare() {
 	default_prepare
-	cargo fetch --target="$CTARGET" --locked
+	cargo fetch --locked
 }
 
 build() {

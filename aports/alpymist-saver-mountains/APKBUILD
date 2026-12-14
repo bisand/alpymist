@@ -18,7 +18,7 @@ license="MIT OR Apache-2.0"
 # host a key was pressed.
 # What every program of the desktop group links, not this one alone: the
 # first package of the group builds them all (ci/build-programs.sh).
-makedepends="cargo libxkbcommon-dev linux-pam-dev"
+makedepends="libxkbcommon-dev linux-pam-dev"
 # Nothing at run time. It is linked against the screensaver library rather than
 # calling out to it, and it can be run by hand with nothing else installed —
 # though on a desktop it is alpymist-screensaver that decides when.

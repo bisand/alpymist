@@ -45,3 +45,36 @@ use the same compiler.
   Rust rises past what Alpine stable ships, we face this choice again. The
   answer is not automatically "bump the base" — if it happens mid-release it
   may be cheaper to hold Denise's minimum down for one cycle.
+
+## Addendum, 2026-12-14: Rust is the latest, and not Alpine's
+
+Alpine's stable branches keep the Rust they were released with: 3.24 has
+1.96.1, and the latest is 1.100.1. The consequence above said this would come
+back each time a minimum rose; it is settled the other way round instead.
+Everything we compile is compiled with the latest stable Rust.
+
+**What changed.**
+
+- `rust-toolchain.toml` names the exact version and is the only place it is
+  written. CI's jobs install what it names, and `ci/build-packages.sh` has
+  rustup do so in the builder. `updates.yml` moves it the day a version is
+  out, by a pull request that merges itself when CI is green (ADR 0031).
+- The builder has Alpine's `rustup` and no longer its `rust` and `cargo`, and
+  no aport names `cargo` in its `makedepends`, which would bring Alpine's
+  back beside it. squint and validity-fprintd are built with the same one.
+- Alpine's Rust links musl dynamically by default and the Rust project's does
+  not. `.cargo/config.toml` already asks for it (ADR 0004), but abuild sets
+  `RUSTFLAGS`, which replaces what that file says, so `build-packages.sh`
+  asks in `RUSTFLAGS` as well.
+
+**A version, and not `stable`.** `stable` would be the latest with no pull
+request. It would also turn every open branch red the day a new clippy lint
+fires, and let a release be built with a compiler no dev build had used.
+
+**What was given up.** The decision above took Rust from `apk` so that the
+builder was made of signed Alpine packages alone. The compiler now comes from
+static.rust-lang.org: over TLS, with the SHA-256 of each file taken from a
+manifest on that same server, and no signature that rustup checks. It is one
+more party to trust, the same one that CI's checks, `publish` and everybody's
+own builds already trusted. Still not edge's package, for the reason above.
+The base stays 3.24, and what we compile still links 3.24's musl libraries.

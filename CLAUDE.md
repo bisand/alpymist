@@ -95,6 +95,15 @@ to make the check pass is not the fix when something of ours, or something
 already there, does the job; raising `SHIPPED` wants a reason too. See
 [ADR 0023](docs/adr/0023-dependencies.md).
 
+**Rust's version is written in `rust-toolchain.toml` and nowhere else.** The
+workflows and `ci/build-packages.sh` read it there, and `updates.yml` moves it
+to the latest stable the day it is out. Not in a workflow: the app that opens
+that pull request may not change one. No aport has `cargo` in its
+`makedepends`: that would install Alpine's older one beside it. And
+`RUSTFLAGS` in `ci/build-packages.sh` is what keeps the packages linked
+dynamically, since abuild's own replaces `.cargo/config.toml`'s. See
+[ADR 0005](docs/adr/0005-alpine-324-base.md)'s addendum of 2026-12-14.
+
 **Two lists of independent packages must agree.** `INDEPENDENT` in
 `ci/build-packages.sh` and `INDEPENDENT` in `xtask/src/version.rs` both hold
 `squint`, `validity-fprintd`, `cliamp` and `alpymist-keys`. They are not built from this workspace, so

@@ -207,7 +207,7 @@ pub fn mask(size: u32) -> Vec<u8> {
         }
         xs.sort_unstable();
         // Even-odd: every other span is inside.
-        for pair in xs.chunks_exact(2) {
+        for pair in xs.as_chunks::<2>().0 {
             let clamp = |v: i64| u32::try_from(v.clamp(0, i64::from(span))).unwrap_or(0);
             for sx in clamp(pair[0])..clamp(pair[1]) {
                 let idx = (row / SUB) as usize * size as usize + (sx / SUB) as usize;

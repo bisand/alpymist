@@ -59,8 +59,6 @@ alpymist-greeter = { path = "crates/alpymist-greeter", default-features = false 
 alpymist-hwprobe = { path = "crates/alpymist-hwprobe" }
 alpymist-pam = { path = "crates/alpymist-pam" }
 alpymist-power = { path = "crates/alpymist-power", default-features = false }
-alpymist-saver-mountains = { path = "crates/alpymist-saver-mountains" }
-alpymist-saver-starfield = { path = "crates/alpymist-saver-starfield" }
 alpymist-screensaver = { path = "crates/alpymist-screensaver", default-features = false }
 alpymist-settings = { path = "crates/alpymist-settings" }
 alpymist-theme = { path = "crates/alpymist-theme" }
@@ -111,6 +109,9 @@ missing_docs = "warn"
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
+# `assert!(x.is_empty())` says what a test means; the `assert_eq!` it asks for
+# instead needs the element type spelled out.
+assert_is_empty = "allow"
 
 [profile.release]
 opt-level = "z"

@@ -13,7 +13,7 @@ license="MIT OR Apache-2.0"
 # bindings are alpymist-pam's, written out, so there is no clang here.
 # What every program of the desktop group links, not this one alone: the
 # first package of the group builds them all (ci/build-programs.sh).
-makedepends="cargo libxkbcommon-dev linux-pam-dev"
+makedepends="libxkbcommon-dev linux-pam-dev"
 # linux-pam is the stack /etc/pam.d/alpymist-lock includes, and pam_unix's
 # setuid unix_chkpwd is what lets this read a password as the account itself
 # rather than as root. The font is a suggestion: without it the screen falls

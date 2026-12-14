@@ -144,3 +144,13 @@ A security fix is reason enough for a patch release, which stays one
   third-party app with write access to the repository; a short workflow of
   our own with `cargo update` and `gh` does the same and keeps ADR 0002's
   supply chain as it is.
+
+## Addendum, 2026-12-14: Rust
+
+Rust joins the second tier, proposed by a bot and merged by CI. `updates.yml`
+asks every day for the latest stable version and moves `rust-toolchain.toml`
+to it ([ADR 0005](0005-alpine-324-base.md)'s addendum of the same day). A
+clippy lint that is new and fires leaves the pull request red for a person.
+Moving the Alpine branch no longer moves Rust, so that line has left its
+checklist. The app needs no new permission: the workflows name no version,
+and changing one of them is something it may not do.
