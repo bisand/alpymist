@@ -159,7 +159,7 @@ provides="$pkgname-wayland=$pkgver-r$pkgrel $pkgname-full=$pkgver-r$pkgrel"
 replaces="$pkgname-wayland $pkgname-full"
 # What every program of the desktop group links, not this one alone: the
 # first package of the group builds them all (ci/build-programs.sh).
-makedepends="cargo libxkbcommon-dev linux-pam-dev"
+makedepends="libxkbcommon-dev linux-pam-dev"
 subpackages="
 	alpymist-shell:_shell
 	alpymist-tools:_tools

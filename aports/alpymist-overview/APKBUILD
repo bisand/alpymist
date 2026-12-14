@@ -14,7 +14,7 @@ license="MIT OR Apache-2.0"
 # the account, read from Hyprland's socket; it takes no picture of a window.
 # What every program of the desktop group links, not this one alone: the
 # first package of the group builds them all (ci/build-programs.sh).
-makedepends="cargo libxkbcommon-dev linux-pam-dev"
+makedepends="libxkbcommon-dev linux-pam-dev"
 depends="font-fira-ttf font-nerd-fonts-symbols"
 options="!check"  # the test suite runs in CI, not in the package build
 source=""

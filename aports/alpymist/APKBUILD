@@ -15,7 +15,7 @@ license="MIT OR Apache-2.0"
 provides="alpymistctl=$pkgver-r$pkgrel"
 # What every program of the desktop group links, not this one alone: the
 # first package of the group builds them all (ci/build-programs.sh).
-makedepends="cargo libxkbcommon-dev linux-pam-dev"
+makedepends="libxkbcommon-dev linux-pam-dev"
 # libEGL is loaded at runtime, not linked, so it is deliberately not a depend:
 # alpymist must work on a system with no Mesa and simply report less.
 # alpymist-firmware, in the -openrc package, installs firmware that a driver

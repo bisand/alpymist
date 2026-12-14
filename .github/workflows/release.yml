@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.96
+      - run: rustup toolchain install # the one rust-toolchain.toml names
       - name: The tag and the workspace agree
         env:
           TAG: ${{ github.event.release.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}
@@ -60,7 +60,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.96
+      - run: rustup toolchain install # the one rust-toolchain.toml names
       - name: Build one file for each processor
         run: >
           sh ci/build-standalone.sh out/standalone
@@ -144,7 +144,7 @@ jobs:
             -e PREBUILT=/prebuilt -e TAG="${TAG#v}" \
             alpymist-builder bash /src/ci/build-iso.sh ${{ matrix.arch }}
 
-      - uses: dtolnay/rust-toolchain@1.96
+      - run: rustup toolchain install # the one rust-toolchain.toml names
         if: matrix.arch == 'x86_64'
 
       # Hosted runners have /dev/kvm but only root may open it. Without it

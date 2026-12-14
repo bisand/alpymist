@@ -1,5 +1,7 @@
 [toolchain]
-# Matched to the Rust in Alpine 3.24, so local builds and package builds agree.
-channel = "1.96"
+# The latest stable Rust, and the only place its version is written: the
+# workflows and ci/build-packages.sh read it here. updates.yml moves it
+# (ADR 0031).
+channel = "1.100.1"
 components = ["rustfmt", "clippy"]
 targets = ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]

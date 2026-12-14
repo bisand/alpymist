@@ -52,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: dtolnay/rust-toolchain@1.96
+      - run: rustup toolchain install # the one rust-toolchain.toml names
 
       - name: Build the builder container
         run: docker build -q -t alpymist-builder builder

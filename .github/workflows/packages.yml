@@ -56,7 +56,7 @@ jobs:
       - uses: actions/cache@v5
         with:
           path: cache
-          key: packages-v2-${{ matrix.arch }}-${{ steps.month.outputs.month }}-${{ hashFiles('aports/squint/**', 'aports/validity-fprintd/**', 'aports/cliamp/**', 'builder/**') }}
+          key: packages-v2-${{ matrix.arch }}-${{ steps.month.outputs.month }}-${{ hashFiles('aports/squint/**', 'aports/validity-fprintd/**', 'aports/cliamp/**', 'builder/**', 'rust-toolchain.toml') }}
           restore-keys: packages-v2-${{ matrix.arch }}-${{ steps.month.outputs.month }}-
 
       # The dev channel keeps what cargo downloaded and compiled of other
@@ -71,17 +71,12 @@ jobs:
       # so nothing compiled for another lockfile or compiler is ever carried
       # along. Release does not use it at all: what stable ships is compiled
       # from source in that run (ADR 0002).
-      - name: Which compiler the builder has
-        if: inputs.channel == 'dev'
-        id: rustc
-        run: echo "version=$(docker run --rm alpymist-builder rustc --version | tr -c 'A-Za-z0-9.\n' '-')" >> "$GITHUB_OUTPUT"
-
       - uses: actions/cache@v5
         if: inputs.channel == 'dev'
         with:
           # Outside the checkout, which every package's build copies whole.
           path: ~/alpymist-cargo
-          key: cargo-dev-v2-${{ matrix.arch }}-${{ steps.rustc.outputs.version }}-${{ hashFiles('Cargo.lock', 'builder/**') }}
+          key: cargo-dev-v3-${{ matrix.arch }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'builder/**') }}
 
       - name: Build the packages
         env:

@@ -17,7 +17,7 @@ arch="aarch64 x86_64"
 license="MIT"
 # One window drawn by DeniseUI through winit, on the GPU where it can and in
 # software where it cannot. rfd's open and save dialogs are GTK 3's.
-makedepends="cargo gtk+3.0-dev libxkbcommon-dev"
+makedepends="gtk+3.0-dev libxkbcommon-dev"
 depends="font-fira-code-nerd"
 # !check: the test suite runs in squint's own CI
 # net: cargo fetches the crates

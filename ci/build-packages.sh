@@ -140,6 +140,17 @@ if [ -n "${PREBUILT:-}" ]; then
 	cp "$PREBUILT"/*.apk "$REPO"/
 	reindex
 else
+	# The one Rust everything here is built with, squint and validity-fprintd
+	# in their own trees included: what rust-toolchain.toml names, from the
+	# Rust project (ADR 0005's addendum of 2026-12-14). No aport has cargo in
+	# its makedepends, which would bring Alpine's, an older one.
+	RUSTUP_TOOLCHAIN=$(sed -n 's/^channel = "\(.*\)"$/\1/p' /src/rust-toolchain.toml)
+	export RUSTUP_TOOLCHAIN
+	rustup toolchain install --profile minimal "$RUSTUP_TOOLCHAIN"
+	# Unlike Alpine's, it links musl statically unless told not to (ADR 0004).
+	# .cargo/config.toml tells it, and abuild's own RUSTFLAGS would replace
+	# what that says; abuild adds to these.
+	export RUSTFLAGS="-C target-feature=-crt-static"
 	workspace
 	for pkg in alpymist-keys alpymist alpymist-menu alpymist-overview alpymist-about alpymist-wifi alpymist-auth alpymist-splash alpymist-install alpymist-lock alpymist-power alpymist-thunderbolt alpymist-settings alpymist-screensaver alpymist-saver-mountains alpymist-saver-starfield alpymist-solitaire alpymist-store alpymist-greeter alpymist-fingerprint alpymist-ai-usage squint validity-fprintd cliamp alpymist-desktop; do
 		mkdir -p ~/ap/"$pkg"
@@ -162,7 +173,7 @@ else
 		fi
 		key=""
 		if [ -n "$CACHE" ] && [[ "$CACHED" == *" $pkg "* ]]; then
-			key=$(cd /src && sha256sum aports/"$pkg"/* builder/Dockerfile | sha256sum | cut -c1-16)
+			key=$(cd /src && sha256sum aports/"$pkg"/* builder/Dockerfile rust-toolchain.toml | sha256sum | cut -c1-16)
 			if [ -f "$CACHE/$pkg/$key" ] && compgen -G "$CACHE/$pkg/*.rsa.pub" >/dev/null; then
 				echo "    $pkg (kept from an earlier build)"
 				trust "$CACHE/$pkg"
@@ -209,10 +220,9 @@ fi
 # whose path and times differ, so theirs would only be dead weight in the
 # cache, a little more of it each time the cache is saved.
 if [ -n "$KEPT" ] && [ -d "$TARGET/release" ]; then
-	rm -rf "$TARGET"/release/incremental "$TARGET"/release/.fingerprint/alpymist* \
-		"$TARGET"/release/build/alpymist*
+	# Cargo keeps a crate's all under build/NAME.
+	rm -rf "$TARGET"/release/incremental "$TARGET"/release/build/alpymist*
 	find "$TARGET"/release -maxdepth 1 -type f -delete
-	find "$TARGET"/release/deps -maxdepth 1 \( -name 'alpymist*' -o -name 'libalpymist*' \) -delete
 fi
 
 if [ -n "$OUT" ]; then
