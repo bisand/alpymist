@@ -1011,6 +1011,7 @@ mod tests {
                 used: 0.9,
                 resets_at: Some(4600),
             }],
+            as_of: None,
         };
         let kept = Kept::default()
             .after(400, Ok(report.clone()))

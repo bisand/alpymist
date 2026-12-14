@@ -58,6 +58,7 @@ pub fn report(amount: f64, currency: Option<String>) -> Report {
             currency: currency.unwrap_or_else(|| "USD".into()),
             budget: None,
         }],
+        as_of: None,
     }
 }
 

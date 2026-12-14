@@ -110,6 +110,7 @@ pub fn report(body: &str) -> Result<Report, String> {
     Ok(Report {
         plan: usage["plan_type"].as_str().and_then(plan),
         meters,
+        as_of: None,
     })
 }
 

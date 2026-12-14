@@ -63,6 +63,7 @@ pub fn report(key: &str, credits: Option<&str>) -> Result<Report, String> {
             .as_bool()
             .map(|free| if free { "Free tier" } else { "Paid" }.to_owned()),
         meters,
+        as_of: None,
     })
 }
 
