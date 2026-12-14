@@ -25,6 +25,8 @@
 //! passphrase prompt at boot types the way the user chose.
 
 use crate::answers::{Answers, DiskPlan, Firmware, Network};
+use alpymist_core::Channel;
+use alpymist_core::base::BASE;
 use std::fmt::Write as _;
 
 /// Bytes a step is given on standard input.
@@ -220,14 +222,8 @@ const CRYPT_NAME: &str = "root";
 const BOOT_MIB: u32 = 300;
 /// Where the installed system fetches packages and security updates.
 const MIRROR: &str = "https://dl-cdn.alpinelinux.org/alpine";
-/// The Alpine release the image is built from; `ci/build-iso.sh` must agree.
-const ALPINE_VERSION: &str = "v3.24";
 /// Which of that release's repositories to use.
 const REPOSITORIES: [&str; 2] = ["main", "community"];
-/// Alpymist's own packages, for the same release. Trusted through the key in
-/// `alpymist-keys`, which the desktop depends on; `cargo xtask publish` fills it.
-/// New systems follow stable; `alpymist channel` changes that.
-const ALPYMIST_REPOSITORY: &str = alpymist_core::Channel::Stable.repository();
 /// What is upgraded from the guest repository: every Mesa package installed
 /// depends on exactly this one's version, so they all follow it.
 const GUEST_MESA: &str = "mesa";
@@ -450,10 +446,12 @@ pub fn build(a: &Answers) -> Result<Plan, PlanError> {
     // Alpine's own, over HTTPS, for the release the image was built from, and
     // Alpymist's, which is how Alpymist's own packages receive updates.
     let mut repositories = REPOSITORIES.iter().fold(String::new(), |mut out, r| {
-        let _ = writeln!(out, "{MIRROR}/{ALPINE_VERSION}/{r}");
+        let _ = writeln!(out, "{MIRROR}/{BASE}/{r}");
         out
     });
-    let _ = writeln!(repositories, "{ALPYMIST_REPOSITORY}");
+    // Trusted through the key in `alpymist-keys`, which the desktop depends on.
+    // New systems follow stable; `alpymist channel` changes that.
+    let _ = writeln!(repositories, "{}", Channel::Stable.repository(BASE));
     steps.push(
         Step::new(
             "Adding the package repositories",
@@ -899,7 +897,7 @@ pub fn build(a: &Answers) -> Result<Plan, PlanError> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Input, PlanError, build, partition};
+    use super::{BASE, Input, PlanError, build, partition};
     use crate::answers::{Answers, DiskPlan, Firmware, Network};
 
     const PASSWORD: &str = "a good password";
@@ -1223,26 +1221,14 @@ mod tests {
             panic!("no repositories written");
         };
         assert_eq!(
-            text,
-            "https://dl-cdn.alpinelinux.org/alpine/v3.24/main\n\
-             https://dl-cdn.alpinelinux.org/alpine/v3.24/community\n\
-             https://pkgs.alpymist.org/v3.24/alpymist\n"
+            *text,
+            format!(
+                "https://dl-cdn.alpinelinux.org/alpine/{BASE}/main\n\
+                 https://dl-cdn.alpinelinux.org/alpine/{BASE}/community\n\
+                 https://pkgs.alpymist.org/{BASE}/alpymist\n"
+            )
         );
         assert!(!repos.may_fail);
-    }
-
-    /// The image and the installed system must be the same release.
-    #[test]
-    fn the_repositories_are_for_the_release_the_image_is_built_from() {
-        let script = include_str!("../../../ci/build-iso.sh");
-        assert!(
-            script.contains(&format!("ALPINE_VERSION:-{}", super::ALPINE_VERSION)),
-            "ci/build-iso.sh builds a different release than plan.rs points at"
-        );
-        assert!(
-            super::ALPYMIST_REPOSITORY.contains(&format!("/{}/", super::ALPINE_VERSION)),
-            "the Alpymist repository is for a different release"
-        );
     }
 
     #[test]

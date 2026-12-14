@@ -343,6 +343,7 @@ fn memory(meminfo: &str) -> Option<String> {
 mod tests {
     use super::{About, Build, Package, alpymist_packages, memory};
     use alpymist_core::Channel;
+    use alpymist_core::base::BASE;
 
     #[test]
     fn a_dev_version_says_when_its_commit_was_made() {
@@ -433,7 +434,7 @@ mod tests {
             "P:alpymist-desktop\nV:0.0.1-r13\no:alpymist-desktop\n\n\
              P:alpymist\nV:0.0.1-r1\no:alpymist\n",
         );
-        write("etc/apk/repositories", Channel::Stable.repository());
+        write("etc/apk/repositories", &Channel::Stable.repository(BASE));
         write("etc/alpine-release", "3.24.1\n");
         write("proc/sys/kernel/osrelease", "6.12.47-0-lts\n");
         write("sys/class/dmi/id/sys_vendor", "LENOVO\n");

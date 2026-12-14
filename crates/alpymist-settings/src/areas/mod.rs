@@ -205,7 +205,7 @@ pub const AREAS: &[Area] = &[
     Area {
         id: "updates",
         title: "Updates",
-        description: "The release channel Alpymist follows, and graphics in a virtual machine",
+        description: "The release channel Alpymist follows, the Alpine release under it, and graphics in a virtual machine",
         icon: "\u{f06b0}",
         keywords: &["upgrade", "channel", "packages", "virtual machine"],
     },

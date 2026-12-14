@@ -7,6 +7,10 @@
 //! Guest graphics is a line and a key of the same kind, beside the channel's
 //! and independent of it: a Mesa with the driver for a virtual machine's 3D
 //! (ADR 0018). `alpymist guest` upgrades after switching.
+//!
+//! Moving to the next Alpine release is `alpymist base upgrade` in a
+//! terminal, started by its button and by nothing else: it checks, says what
+//! it will do and asks before it changes anything (ADR 0031).
 
 use crate::env::Env;
 use crate::model::{Applies, Choice, Kind, Scope, Setting, Value};
@@ -21,10 +25,25 @@ pub const APK_KEYS: &str = "etc/apk/keys";
 /// The guest graphics setting.
 pub const GUEST: &str = "updates.guest-graphics";
 
+/// Moving to the next Alpine release.
+pub const BASE: &str = "updates.base";
+
 /// The settings.
 pub fn settings() -> Vec<Setting> {
     vec![
         channel(),
+        Setting {
+            id: BASE,
+            title: "Next Alpine release",
+            description: "Move this computer to the Alpine release after the one it is on, once \
+                          Alpymist is out for it. Opens a terminal that checks first, says what \
+                          it replaces and asks. There is no way back to the older release.",
+            keywords: &["alpine", "base", "version", "upgrade", "move", "newer"],
+            kind: Kind::Action { label: "Check…" },
+            default: Value::Text(String::new()),
+            scope: Scope::Account,
+            applies: Applies::Now,
+        },
         Setting {
             id: GUEST,
             title: "Graphics for a virtual machine",
@@ -60,6 +79,10 @@ fn channel() -> Setting {
 /// The channel the repositories file follows, or whether it follows the
 /// guest repository.
 pub fn get(env: &Env, s: &Setting) -> Result<Value, String> {
+    if s.id == BASE {
+        // Nothing to read: it is a thing to do, not a thing to be.
+        return Ok(Value::Text(String::new()));
+    }
     let path = env.system(REPOSITORIES);
     let text = std::fs::read_to_string(&path).map_err(|e| crate::io_error(&path, &e))?;
     if s.id == GUEST {
@@ -76,6 +99,9 @@ pub fn get(env: &Env, s: &Setting) -> Result<Value, String> {
 /// Follow a channel, as root: trust its key before its index can be read,
 /// and follow stable before distrusting dev's.
 pub fn set(env: &Env, s: &Setting, value: Option<&Value>) -> Result<(), String> {
+    if s.id == BASE {
+        return super::system::in_terminal("alpymist base upgrade");
+    }
     if s.id == GUEST {
         return set_guest(env, value.and_then(Value::as_bool).unwrap_or(false));
     }

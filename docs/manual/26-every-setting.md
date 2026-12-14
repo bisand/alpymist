@@ -220,6 +220,7 @@ here, named `startup.<program>`.
 | Setting | Values | Default |
 |---|---|---|
 | **Release channel**<br>Stable is released packages; dev is every change to main, and may break.<br>`updates.channel` · System · Next update | `stable`, `dev` | `stable` |
+| **Next Alpine release**<br>Move this computer to the Alpine release after the one it is on, once Alpymist is out for it. Opens a terminal that checks first, says what it replaces and asks. There is no way back to the older release.<br>`updates.base` | An action |  |
 | **Graphics for a virtual machine**<br>In a virtual machine, draw with the host's graphics card: a second build of Mesa, from a repository of its own.<br>`updates.guest-graphics` · System · Next update | `true`, `false` | `false` |
 
 ## System
