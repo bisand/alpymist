@@ -5,6 +5,10 @@ name: Respin
 # build or that build is a month old (ADR 0031). Same source, same version:
 # `-r<n>` is what moves, so apk upgrades to it and the release notes stay true.
 #
+# Once stable has moved to another Alpine release, the last one made for the
+# release before it is respun too, until Alpine stops maintaining that: systems
+# move when their owner runs `alpymist base upgrade`, not when we do.
+#
 # It starts Release on the tag rather than calling it, so the build number
 # is Release's own count and carries on from the release's: a reusable
 # workflow would number it from this workflow's runs, which start at 1, and
@@ -16,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: Respin even if nothing says it is due
+        description: Respin the latest release even if nothing says it is due
         type: boolean
         default: false
 
@@ -34,31 +38,50 @@ jobs:
     outputs:
       tag: ${{ steps.due.outputs.tag }}
     steps:
+      # Every tag: which Alpine release a tag builds on is read from it.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - id: due
         env:
           GH_TOKEN: ${{ github.token }}
           FORCE: ${{ inputs.force || false }}
         run: |
           set -eu
-          tag=$(gh release view --json tagName -q .tagName)
-          # The newest successful Release run of that tag, the release's own
-          # or an earlier respin's.
-          last=$(gh run list -w Release -s success -L 50 --json headBranch,createdAt \
-            -q "[.[] | select(.headBranch == \"$tag\")][0].createdAt // \"\"")
-          if [ -z "$last" ]; then
-            echo "no successful Release run of $tag yet; nothing to respin"
-            exit 0
-          fi
-          branch=$(sed -n 's/^ALPINE_VERSION="${ALPINE_VERSION:-\(v[0-9.]*\)}"$/\1/p' ci/build-iso.sh)
-          alpine=$(curl -fsSL "https://dl-cdn.alpinelinux.org/alpine/$branch/releases/x86_64/latest-releases.yaml" \
-            | sed -n 's/^ *date: *//p' | head -n 1)
+          latest=$(gh release view --json tagName -q .tagName)
+          # The latest release, then the newest one on each older Alpine
+          # release that is still maintained: one a day, so whatever else is
+          # due waits for tomorrow.
+          curl -fsSL https://alpinelinux.org/releases.json > releases.json
+          today=$(date -u +%Y-%m-%d)
           month_ago=$(date -u -d '30 days ago' +%Y-%m-%d)
-          echo "$tag last built $last; Alpine $branch image of $alpine"
-          if [ "$FORCE" = true ] || [ "$alpine" \> "$last" ] || [ "${last%%T*}" \< "$month_ago" ]; then
-            echo "tag=$tag" >> "$GITHUB_OUTPUT"
-            echo "respinning $tag"
-          fi
+          seen=
+          for tag in "$latest" $(gh release list --exclude-drafts -L 200 --json tagName -q '.[].tagName' | sort -rV); do
+            branch=$(git show "$tag:ci/build-iso.sh" | sed -n 's/^ALPINE_VERSION="${ALPINE_VERSION:-\(v[0-9.]*\)}"$/\1/p')
+            [ -n "$branch" ] || continue
+            case " $seen " in *" $branch "*) continue ;; esac
+            seen="$seen $branch"
+            eol=$(jq -r --arg b "$branch" '.release_branches[] | select(.rel_branch == $b) | .eol_date' releases.json)
+            if [ "$tag" != "$latest" ] && [ "$eol" \< "$today" ]; then
+              echo "$tag is for Alpine $branch, which ended on $eol"
+              continue
+            fi
+            # The newest successful Release run of that tag, the release's own
+            # or an earlier respin's.
+            last=$(gh run list -w Release -s success -b "$tag" -L 1 --json createdAt -q '.[0].createdAt // ""')
+            if [ -z "$last" ]; then
+              echo "no successful Release run of $tag; nothing to respin"
+              continue
+            fi
+            alpine=$(curl -fsSL "https://dl-cdn.alpinelinux.org/alpine/$branch/releases/x86_64/latest-releases.yaml" \
+              | sed -n 's/^ *date: *//p' | head -n 1)
+            echo "$tag last built $last; Alpine $branch image of $alpine"
+            if [ "$FORCE" = true ] || [ "$alpine" \> "$last" ] || [ "${last%%T*}" \< "$month_ago" ]; then
+              echo "tag=$tag" >> "$GITHUB_OUTPUT"
+              echo "respinning $tag"
+              break
+            fi
+          done
 
   build:
     name: Build ${{ needs.due.outputs.tag }}
