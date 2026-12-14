@@ -9,16 +9,17 @@ pkgname=squint
 # numbering here (ADR 0008): nothing in this workspace decides it, so neither
 # the release version nor the build number is stamped onto it. Moving to a new
 # squint is this line and its sha512 below.
-pkgver=0.1.14
+pkgver=0.1.15
 pkgrel=0
 pkgdesc="Text editor that opens files of any size instantly"
 url="https://github.com/bisand/squint"
 arch="aarch64 x86_64"
 license="MIT"
 # One window drawn by DeniseUI through winit, on the GPU where it can and in
-# software where it cannot. rfd's open and save dialogs are GTK 3's.
-makedepends="gtk+3.0-dev libxkbcommon-dev"
-depends="font-fira-code-nerd"
+# software where it cannot. The open and save dialogs are the desktop portal's,
+# asked through libdbus, which rfd loads at run time, so abuild cannot see it.
+makedepends="libxkbcommon-dev"
+depends="dbus-libs font-fira-code-nerd"
 # !check: the test suite runs in squint's own CI
 # net: cargo fetches the crates
 options="!check net"
@@ -59,6 +60,6 @@ package() {
 # `abuild checksum` over them, so a tarball that is not the one this was
 # written against fails the build.
 sha512sums="
-bddbd677e97159317dcc143f572271d0ce6269aa91e6f52e3d107cc545144dfc358e5331284e896c8459dc0c3fa1c87d8dae576e89e42873a3ccfc0824ff19e8  squint-0.1.14.tar.gz
+f713d8dfae04f4c4ab044381b7e41e831593be2c362caeeda0e30c9ed5e1e5553f1c0f0402c392af8bbe0bd4e586e67afb944be6447c448055151aff6628a2e3  squint-0.1.15.tar.gz
 280fce6ff3b4b7a73443795fead1da57d4650b5659ac6830df5c5c0d055cec09eb0dd90166b8ba64339b1544475e5253e2d97defc886c387d281e95928f98e1a  squint.desktop
 "
