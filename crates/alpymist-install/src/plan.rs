@@ -213,7 +213,14 @@ pub const GREETD_SERVICE: &str = "# Written by the Alpymist installer: the deskt
 /// machine's firmware may name a serial port as the console, as virtual
 /// machines' does, and the disk's passphrase is then asked for there, with
 /// nothing on the screen and the keyboard ignored. It is x86's own default.
+/// It has to stay the last one named: see [`LIVE_CMDLINE`].
 pub const KERNELOPTS: &str = "quiet loglevel=3 intel_iommu=on console=tty0";
+/// What the live image was booted with, less its consoles, and where it is
+/// laid over while `setup-disk` runs. From Alpine 3.25 `setup-disk` adds a
+/// serial console it finds there after [`KERNELOPTS`], where it wins, and the
+/// live image always names one, for the boot test and for debugging. The
+/// installed system would then ask for the disk's passphrase on a serial port.
+const LIVE_CMDLINE: [&str; 2] = ["/run/alpymist-cmdline", "/proc/cmdline"];
 
 /// The device-mapper name of the unlocked root, which `setup-disk` expects.
 const CRYPT_NAME: &str = "root";
@@ -431,11 +438,28 @@ pub fn build(a: &Answers) -> Result<Plan, PlanError> {
             &["mount", "-t", boot_fs, &boot, &boot_mount],
         ),
         Step::new(
+            "Reading how the live system was started",
+            &[
+                "sed",
+                "-n",
+                &format!("s/console=[^ ]*//g;w {}", LIVE_CMDLINE[0]),
+                LIVE_CMDLINE[1],
+            ],
+        ),
+        Step::new(
+            "Keeping the live system's serial console out of the new one",
+            &["mount", "--bind", LIVE_CMDLINE[0], LIVE_CMDLINE[1]],
+        ),
+        Step::new(
             "Installing the base system and bootloader",
             &["setup-disk", "-m", "sys", ROOT],
         )
         .with_env("BOOTLOADER", "grub")
         .with_env("KERNELOPTS", KERNELOPTS),
+        Step::new(
+            "Putting the live system's start options back",
+            &["umount", LIVE_CMDLINE[1]],
+        ),
     ]);
 
     // setup-disk leaves the new system with only the install medium's
@@ -1305,6 +1329,34 @@ mod tests {
             Some("console=tty0"),
             "{opts}"
         );
+    }
+
+    /// `setup-disk` adds a serial console it finds in `/proc/cmdline` after
+    /// ours, and the passphrase is then asked for on the serial port.
+    #[test]
+    fn setup_disk_does_not_see_the_live_images_serial_console() {
+        for a in [answers(), encrypted()] {
+            let plan = build(&a).unwrap().steps;
+            let at = plan
+                .iter()
+                .position(|s| s.argv[0] == "setup-disk")
+                .expect("the plan runs setup-disk");
+            assert_eq!(
+                plan[at - 2].argv,
+                [
+                    "sed",
+                    "-n",
+                    "s/console=[^ ]*//g;w /run/alpymist-cmdline",
+                    "/proc/cmdline"
+                ]
+            );
+            assert_eq!(
+                plan[at - 1].argv,
+                ["mount", "--bind", "/run/alpymist-cmdline", "/proc/cmdline"]
+            );
+            assert!(!plan[at - 2].may_fail && !plan[at - 1].may_fail);
+            assert_eq!(plan[at + 1].argv, ["umount", "/proc/cmdline"]);
+        }
     }
 
     /// The live image's root has an empty password and its /etc is copied.
