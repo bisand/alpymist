@@ -72,7 +72,12 @@ pub fn upgrade(env: &Env) -> Result<()> {
         .status()
         .map_err(|e| format!("{APK}: {e}"))?;
     if !status.success() {
-        if !resumed && env.run(&[APK, "list", "--installed"])? == installed {
+        // Only of an apk that ended by itself: it writes down what is installed
+        // last, so one that was killed may have replaced packages and not say so.
+        if !resumed
+            && status.code().is_some()
+            && env.run(&[APK, "list", "--installed"])? == installed
+        {
             generated::replace(&env.system(REPOSITORIES), &old)?;
             remove(&before)?;
             return Err(format!("apk upgrade failed ({status}); nothing was changed").into());
