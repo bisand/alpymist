@@ -517,6 +517,24 @@ pub fn build(a: &Answers) -> Result<Plan, PlanError> {
         );
     }
 
+    // Random seed carried from one start to the next, as setup-alpine has it.
+    // On a machine whose processor and firmware give the kernel none, it is
+    // otherwise many seconds before anything that asks for random numbers gets
+    // them, and D-Bus, so everything that needs it, is one that waits.
+    steps.push(Step::new(
+        "Saving random seed between starts",
+        &["chroot", ROOT, "rc-update", "add", "seedrng", "boot"],
+    ));
+    // And one for the first start, from the live system's. Without it that
+    // start is only slower, which is no reason to stop the install.
+    steps.push(
+        Step::new(
+            "Saving random seed for the first start",
+            &["chroot", ROOT, "/usr/libexec/rc/sbin/seedrng"],
+        )
+        .may_fail(),
+    );
+
     // The clock set from the network: busybox's ntpd, asking pool.ntp.org as
     // /etc/conf.d/ntpd says, and answering nobody, since it is not given -l.
     // A hardware clock that has lost its time, as a laptop's does when its
@@ -1056,6 +1074,7 @@ mod tests {
         for title in &optional[1..] {
             assert!(
                 title.starts_with("Starting ")
+                    || *title == "Saving random seed for the first start"
                     || title.starts_with("Adding your account to ")
                     || title.starts_with("Showing the splash at boot")
                     || *title == "Installing the desktop"
@@ -1420,6 +1439,24 @@ mod tests {
         let t = titles(&answers());
         let at = |n: &str| t.iter().position(|s| s.contains(n)).unwrap();
         assert!(at("firmware for this hardware") > at("package repositories"));
+    }
+
+    #[test]
+    fn every_install_keeps_random_seed_between_starts() {
+        for a in [answers(), encrypted()] {
+            let plan = build(&a).unwrap();
+            let seed = step(&plan, "Saving random seed between starts");
+            assert_eq!(
+                seed.argv,
+                ["chroot", "/mnt", "rc-update", "add", "seedrng", "boot"]
+            );
+            assert!(!seed.may_fail);
+            let first = step(&plan, "Saving random seed for the first start");
+            assert_eq!(
+                first.argv,
+                ["chroot", "/mnt", "/usr/libexec/rc/sbin/seedrng"]
+            );
+        }
     }
 
     #[test]
