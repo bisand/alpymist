@@ -585,18 +585,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
-name = "bitvec"
-version = "1.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ddcec3d12c579d40898fe0a9a358a803c23e9c52ca3c425707f81c9436211837"
-dependencies = [
- "funty",
- "radium",
- "tap",
- "wyz",
-]
-
-[[package]]
 name = "block2"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -833,15 +821,15 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "denise"
-version = "0.33.0"
+version = "0.33.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b85fc2d571c54ac506af44a1a5029b00367aff5bea9b5e2de5c4c8e82b7f6d0a"
+checksum = "339f0985fc85602a1d93047c1ddd82b1606eea93dc614ae284800b8e132c919f"
 
 [[package]]
 name = "denise-drm"
-version = "0.33.0"
+version = "0.33.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "462f3b54e05e53cdba2a801196bd271b621898a505fa9c5807a237f4649b4003"
+checksum = "6ad347600ada471b0feee48e8209029c3a954f57e9f064bf601f0356063ddd3c"
 dependencies = [
  "denise",
  "drm 0.15.0",
@@ -851,21 +839,20 @@ dependencies = [
 
 [[package]]
 name = "denise-evdev"
-version = "0.33.0"
+version = "0.33.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5b4aa239e3ec94ff192020992a9255e682e8f49bff45e7e2b5e8c4a309a63c0"
+checksum = "b7d63cb54f1715c41f804e951141a88e9ff1f4519b78eced09fec501339d61c8"
 dependencies = [
  "denise",
  "denise-layout",
- "evdev",
  "rustix 1.1.6",
 ]
 
 [[package]]
 name = "denise-fbdev"
-version = "0.33.0"
+version = "0.33.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e23f1f2206fb4e674e869dbedf9d0ed99a2f31e2664bd97565c21477b35777d"
+checksum = "df9b50b4173bd135b8d583f1529abfc54c7eaa1bfd7a623ae516fbc97ff802f9"
 dependencies = [
  "bytemuck",
  "denise",
@@ -874,18 +861,18 @@ dependencies = [
 
 [[package]]
 name = "denise-layout"
-version = "0.33.0"
+version = "0.33.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3b5a5b8caca124c91655d046d44077694f9189a134390fbd499367943d23774c"
+checksum = "df668bea198e2c508cb1fec9f26ce47140ca5121eb2752ce4f1a0a61877515ff"
 dependencies = [
  "denise",
 ]
 
 [[package]]
 name = "denise-macos"
-version = "0.33.0"
+version = "0.33.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "629367c4572adeb4bac1f57e5cdaa0cd5978ec30f15986bb6107859e92e17cf6"
+checksum = "d1e705861d1e1f0ef285a4cb44521ffc6316500aca02f1ccf10bc919aa338c88"
 dependencies = [
  "denise",
  "objc2 0.6.5",
@@ -899,18 +886,18 @@ dependencies = [
 
 [[package]]
 name = "denise-render"
-version = "0.33.0"
+version = "0.33.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38a43dab6615fa78e9365fafc3dd7ec122ec4fd5db256358b9591e283a083765"
+checksum = "e5c27494d4829d2633bcf3837aee10a387676ba5020543c1706150cce286ac0b"
 dependencies = [
  "denise",
 ]
 
 [[package]]
 name = "denise-text"
-version = "0.33.0"
+version = "0.33.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7fde61d78d835926b152fd692f9da9e676abb36b44e0227f2de5d0a7022ebb55"
+checksum = "a892f920c7d9132e931303a91741e7960a14d13b50edbb9eacb3b6b5db3a694b"
 dependencies = [
  "denise",
  "denise-render",
@@ -919,9 +906,9 @@ dependencies = [
 
 [[package]]
 name = "denise-ui"
-version = "0.33.0"
+version = "0.33.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "48a58ac72489b81145691c7e65ae0f1d4d185d2d7357b74926cf0bbbbc7a0ef3"
+checksum = "3bea164fd2e127fa001b71bda6d488cc65922aa83f4e03f4fd6cbdb9bdaf6f32"
 dependencies = [
  "denise",
  "denise-render",
@@ -930,9 +917,9 @@ dependencies = [
 
 [[package]]
 name = "denise-winit"
-version = "0.33.0"
+version = "0.33.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "40be140d3e82ba83386664bf90d255b18f5d1e5ca323b8156503ec06ac6a6cda"
+checksum = "16e55af4965bc49c8ceb004c4448beaf802ad0b70b158f78e58dfe46fc198efd"
 dependencies = [
  "denise",
  "denise-macos",
@@ -1061,18 +1048,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "evdev"
-version = "0.13.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "25b686663ba7f08d92880ff6ba22170f1df4e83629341cba34cf82cd65ebea99"
-dependencies = [
- "bitvec",
- "cfg-if",
- "libc",
- "nix",
-]
-
-[[package]]
 name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1145,12 +1120,6 @@ name = "foreign-types-shared"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
-
-[[package]]
-name = "funty"
-version = "2.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e6d5a32815ae3f33302d95fdcb2ce17862f8c65363dcfd29360480ba1001fc9c"
 
 [[package]]
 name = "futures-core"
@@ -1455,18 +1424,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"
 dependencies = [
  "jni-sys 0.3.1",
-]
-
-[[package]]
-name = "nix"
-version = "0.29.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "71e2746dc3a24dd78b3cfcb7be93368c6de9963d30f43a6a73998a9cf4b17b46"
-dependencies = [
- "bitflags 2.13.2",
- "cfg-if",
- "cfg_aliases",
- "libc",
 ]
 
 [[package]]
@@ -1921,12 +1878,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
-name = "radium"
-version = "0.7.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dc33ff2d4973d518d823d61aa239014831e521c75da58e3df4840d3f47749d09"
-
-[[package]]
 name = "raw-window-handle"
 version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2290,12 +2241,6 @@ dependencies = [
  "quote",
  "syn 3.0.10",
 ]
-
-[[package]]
-name = "tap"
-version = "1.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "55937e1799185b12863d447f42597ed69d9928686b8d88a1df17376a097d8369"
 
 [[package]]
 name = "thiserror"
@@ -2855,15 +2800,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
 dependencies = [
  "memchr",
-]
-
-[[package]]
-name = "wyz"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "05f360fc0b24296329c78fda852a1e9ae82de9cf7b27dae4b7f62f118f77b9ed"
-dependencies = [
- "tap",
 ]
 
 [[package]]
