@@ -106,6 +106,7 @@ pub fn report(body: &str, plan: Option<String>) -> Result<Report, String> {
                 resets_at,
             })
             .collect(),
+        as_of: None,
     })
 }
 

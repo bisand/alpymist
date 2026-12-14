@@ -261,3 +261,23 @@ that prints nothing. An existing account with the provider off and Claude
 Code installed is not touched, and has it by turning the provider on or by
 naming the script in its settings. And a new account has a `~/.claude`
 directory whether or not Claude Code is ever installed: one small file.
+
+## Addendum — 2026-12-14: Claude's figures have an age of their own
+
+"The last answer is kept and shown with its age" was not true of Claude's. A
+report was dated when its provider was asked, and Claude's is asked every ten
+seconds and answers from a file: limits Claude Code had last mentioned days
+before were always seconds old, and nothing in the bar said otherwise.
+
+**A report may say when it was true**, as `as_of`, and its age is counted
+from that. Claude's says when Claude Code last gave the limits. The others
+ask their vendors, leave it out, and are dated when they were asked, as
+before.
+
+**Such a report is old after an hour**, not after three askings, which for
+Claude would be thirty seconds. The tooltip and the popup then say "Last
+known" and how long ago.
+
+**An old figure is dimmed in the bar**, with the class `stale`, whichever
+provider it is from. One past the warning keeps its colour: that much was
+used, and a window that has reset since is already shown as unused.

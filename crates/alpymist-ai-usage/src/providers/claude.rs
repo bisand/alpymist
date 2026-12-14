@@ -91,7 +91,11 @@ pub fn report(kept: &str, now: i64) -> Result<Report, String> {
     if meters.is_empty() {
         return Err("Claude Code reported no limits: they are a Pro or Max subscription's".into());
     }
-    Ok(Report { plan: None, meters })
+    Ok(Report {
+        plan: None,
+        meters,
+        as_of: kept["captured_at"].as_i64(),
+    })
 }
 
 /// Where the status line's `rate_limits` are kept.
@@ -212,6 +216,11 @@ mod tests {
         // An hour after the 5-hour window reset, with nothing said since.
         let later = report(&kept, 1_738_429_200).unwrap();
         assert_eq!(later.meters[0].says(1_738_429_200), "0% used");
+        assert_eq!(
+            later.as_of,
+            Some(1_738_420_000),
+            "as old as what Claude Code said, not as the reading of it"
+        );
         assert!((later.meters[1].used().unwrap() - 0.412).abs() < 1e-9);
 
         // Before a session's first answer there is nothing to keep, and what

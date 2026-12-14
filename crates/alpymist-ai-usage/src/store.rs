@@ -15,7 +15,8 @@ pub struct Kept {
     /// The last report it gave.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub report: Option<Report>,
-    /// When it gave it, in seconds since the epoch.
+    /// When that was true, in seconds since the epoch: when it was given, or
+    /// the earlier time the report itself says.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fetched_at: Option<i64>,
     /// When it was last asked, answer or none.
@@ -38,8 +39,9 @@ impl Kept {
     pub fn after(self, now: i64, outcome: Result<Report, String>) -> Self {
         match outcome {
             Ok(report) => Self {
+                // Never later than now, whatever a clock said when it was kept.
+                fetched_at: Some(report.as_of.map_or(now, |at| at.min(now))),
                 report: Some(report),
-                fetched_at: Some(now),
                 tried_at: now,
                 error: None,
                 told: self.told,
@@ -184,6 +186,7 @@ mod tests {
                 used: 0.5,
                 resets_at: None,
             }],
+            as_of: None,
         };
         let kept = Kept::default().after(100, Ok(report.clone()));
         assert_eq!(kept.fetched_at, Some(100));
@@ -196,5 +199,18 @@ mod tests {
         assert!(!kept.due(900, 600), "a failure is not retried at once");
         // A clock that went backwards does not stop the asking for ever.
         assert!(kept.due(10, 600));
+    }
+
+    #[test]
+    fn a_report_of_something_earlier_is_as_old_as_it_says() {
+        let said = |as_of| Report {
+            as_of: Some(as_of),
+            ..Report::default()
+        };
+        let kept = Kept::default().after(1000, Ok(said(400)));
+        assert_eq!(kept.fetched_at, Some(400));
+        assert_eq!(kept.tried_at, 1000, "the asking is paced by the asking");
+        let ahead = Kept::default().after(1000, Ok(said(5000)));
+        assert_eq!(ahead.fetched_at, Some(1000));
     }
 }

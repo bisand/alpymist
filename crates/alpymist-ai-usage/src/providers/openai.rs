@@ -83,6 +83,7 @@ pub fn fetch(input: &Input) -> Result<Report, String> {
             currency: currency.unwrap_or_else(|| "usd".into()),
             budget: None,
         }],
+        as_of: None,
     })
 }
 

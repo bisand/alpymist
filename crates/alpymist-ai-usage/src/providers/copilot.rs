@@ -81,6 +81,7 @@ pub fn report(body: &str) -> Result<Report, String> {
     Ok(Report {
         plan: user["copilot_plan"].as_str().and_then(plan),
         meters,
+        as_of: None,
     })
 }
 

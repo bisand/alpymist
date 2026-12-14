@@ -11,6 +11,10 @@
 //!     { "kind": "spend",   "label": "This month", "amount": 12.34, "currency": "USD" },
 //!     { "kind": "balance", "label": "Credits", "remaining": 3.2, "total": 10.0, "currency": "USD" } ] }
 //! ```
+//!
+//! One that reads figures something else left behind, rather than asking for
+//! them, adds `"as_of"`: when they were true, in seconds since the epoch. It
+//! is what their age is counted from; without it that is when it was asked.
 
 use crate::when;
 use serde::{Deserialize, Serialize};
@@ -25,6 +29,10 @@ pub struct Report {
     /// What it could read, in the order to show it.
     #[serde(default)]
     pub meters: Vec<Meter>,
+    /// When this was true, in seconds since the epoch, where that is not
+    /// when the provider was asked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<i64>,
 }
 
 /// One thing a provider can read.

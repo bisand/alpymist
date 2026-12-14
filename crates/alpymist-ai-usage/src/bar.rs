@@ -24,6 +24,11 @@ const CRITICAL: f64 = 0.95;
 /// called old.
 const STALE_AFTER: i64 = 3;
 
+/// And how old at the least, in seconds, for a report that says itself when
+/// it was true. Asking for one of those again does not make it newer, so how
+/// often it is asked says little about when it is old.
+const STALE_AS_OF: i64 = 3600;
+
 /// A provider turned on, and what is kept for it.
 pub struct Entry<'a> {
     /// The provider.
@@ -34,24 +39,41 @@ pub struct Entry<'a> {
     pub every: i64,
 }
 
+impl Entry<'_> {
+    /// How old its report is, in seconds, where it has one.
+    fn age(&self, now: i64) -> Option<i64> {
+        self.kept.fetched_at.map(|at| now - at)
+    }
+
+    /// Whether its report is too old to be shown as if it were new.
+    fn stale(&self, now: i64) -> bool {
+        let says_when = self.kept.report.as_ref().is_some_and(|r| r.as_of.is_some());
+        let least = if says_when { STALE_AS_OF } else { 0 };
+        self.age(now)
+            .is_some_and(|age| age > (self.every * STALE_AFTER).max(least))
+    }
+}
+
 /// The provider closest to its limit, and how close, from 0 to 1.
 #[must_use]
-pub fn worst<'a>(entries: &'a [Entry<'a>]) -> Option<(&'a Definition, f64)> {
+pub fn worst<'a>(entries: &'a [Entry<'a>]) -> Option<(&'a Entry<'a>, f64)> {
     entries
         .iter()
-        .filter_map(|e| Some((e.definition, e.kept.report.as_ref()?.worst()?)))
+        .filter_map(|e| Some((e, e.kept.report.as_ref()?.worst()?)))
         .max_by(|a, b| a.1.total_cmp(&b.1))
 }
 
-/// A class for the bar's stylesheet.
+/// A class for the bar's stylesheet. A figure that is old is `stale`, unless
+/// it is one to warn about: that much was used, however long ago.
 #[must_use]
-pub fn class(entries: &[Entry<'_>], config: &Config) -> &'static str {
+pub fn class(entries: &[Entry<'_>], config: &Config, now: i64) -> &'static str {
     if entries.is_empty() {
         return "off";
     }
     match worst(entries) {
         Some((_, used)) if used >= CRITICAL => "critical",
         Some((_, used)) if used * 100.0 >= f64::from(config.warn_at) => "warning",
+        Some((entry, _)) if entry.stale(now) => "stale",
         Some(_) => "ok",
         // Nothing with a limit: fine if anything reported at all.
         None if entries.iter().any(|e| e.kept.report.is_some()) => "ok",
@@ -64,12 +86,12 @@ pub fn class(entries: &[Entry<'_>], config: &Config) -> &'static str {
 #[must_use]
 pub fn notes(entry: &Entry<'_>, now: i64) -> Vec<String> {
     let kept = entry.kept;
-    let age = kept.fetched_at.map(|at| now - at);
+    let age = entry.age(now);
     let old = |age: i64| format!("Last known, {} old.", when::span(age));
     match (&kept.error, age) {
         (Some(why), Some(age)) => vec![old(age), why.clone()],
         (Some(why), None) => vec![why.clone()],
-        (None, Some(age)) if age > entry.every * STALE_AFTER => vec![old(age)],
+        (None, Some(age)) if entry.stale(now) => vec![old(age)],
         (None, None) => vec!["Not asked yet.".into()],
         (None, Some(_)) => Vec::new(),
     }
@@ -120,7 +142,7 @@ pub fn waybar(entries: &[Entry<'_>], config: &Config, now: i64) -> String {
         Some((_, used)) => format!("{ICON} {}", percent(used)),
         None => ICON.to_owned(),
     };
-    alpymist_widget::waybar::line(&text, &summary(entries, now), class(entries, config))
+    alpymist_widget::waybar::line(&text, &summary(entries, now), class(entries, config, now))
 }
 
 #[cfg(test)]
@@ -147,6 +169,7 @@ mod tests {
                 used,
                 resets_at: Some(4600),
             }],
+            as_of: None,
         }
     }
 
@@ -165,6 +188,7 @@ mod tests {
                 currency: "USD".into(),
                 budget: None,
             }],
+            as_of: None,
         };
         let a = Kept::default().after(1000, Ok(window(0.42)));
         let b = Kept::default().after(1000, Ok(window(0.86)));
@@ -191,10 +215,10 @@ mod tests {
         ];
         let config = Config::default();
         assert_eq!(
-            worst(&entries).map(|(d, u)| (d.id.as_str(), u)),
+            worst(&entries).map(|(e, u)| (e.definition.id.as_str(), u)),
             Some(("openrouter", 0.86))
         );
-        assert_eq!(class(&entries, &config), "warning");
+        assert_eq!(class(&entries, &config, 1000), "warning");
         let line: serde_json::Value =
             serde_json::from_str(&waybar(&entries, &config, 1000)).unwrap();
         assert!(line["text"].as_str().unwrap().ends_with(" 86%"));
@@ -225,7 +249,7 @@ mod tests {
             kept: &never,
             every: 600,
         }];
-        assert_eq!(class(&entries, &config), "unknown");
+        assert_eq!(class(&entries, &config, 20), "unknown");
         assert_eq!(summary(&entries, 20), "Claude\n  No API key yet.");
         let full = Kept::default().after(10, Ok(window(0.97)));
         let entries = [Entry {
@@ -233,6 +257,35 @@ mod tests {
             kept: &full,
             every: 600,
         }];
-        assert_eq!(class(&entries, &config), "critical");
+        assert_eq!(class(&entries, &config, 20), "critical");
+    }
+
+    /// Claude's figures are read every few seconds and are as old as Claude
+    /// Code's last use: the age is theirs, and an hour of it is old.
+    #[test]
+    fn figures_read_again_and_again_are_still_as_old_as_they_are() {
+        let config = Config::default();
+        let claude = def("claude", "Claude");
+        let at = |now: i64, used: f64| {
+            let mut report = window(used);
+            report.as_of = Some(1000);
+            Kept::default().after(now, Ok(report))
+        };
+        let look = |now: i64, used: f64| {
+            let kept = at(now, used);
+            let entries = [Entry {
+                definition: &claude,
+                kept: &kept,
+                every: 10,
+            }];
+            (class(&entries, &config, now), summary(&entries, now))
+        };
+        let (fresh, said) = look(1000 + 3600, 0.28);
+        assert_eq!(fresh, "ok");
+        assert!(!said.contains("Last known"), "{said}");
+        let (old, said) = look(1000 + 7200, 0.28);
+        assert_eq!(old, "stale");
+        assert!(said.ends_with("\n  Last known, 2 h old."), "{said}");
+        assert_eq!(look(1000 + 7200, 0.97).0, "critical", "still worth saying");
     }
 }

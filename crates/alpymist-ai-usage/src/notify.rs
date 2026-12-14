@@ -149,6 +149,7 @@ mod tests {
                         resets_at: None,
                     },
                 ],
+                as_of: None,
             }),
         );
         kept.told = told;
@@ -198,6 +199,7 @@ mod tests {
                     currency: "USD".into(),
                     budget: None,
                 }],
+                as_of: None,
             }),
         );
         assert_eq!(due(&def(), &spend, &Config::default(), 100), (0, None));
