@@ -18,6 +18,10 @@
 //! old binaries past Pages' size limit; rolling back means publishing an
 //! older run again.
 //!
+//! A publish replaces one Alpine release's packages, the release the run was
+//! built on, and carries every other over as it is: systems still on v3.24 go
+//! on finding theirs after the move to v3.25 (ADR 0031).
+//!
 //! The dev channel is the same, with a key and a site of its own
 //! (`dev.pkgs.alpymist.org`), and published by CI on every push to main
 //! (ADR 0006). Its key is trusted only by systems that ask to follow dev, and
@@ -27,7 +31,7 @@
 
 use crate::error::{Context, Result, bail, ensure};
 use alpymist_core::Channel;
-use alpymist_core::base::BASE;
+use alpymist_core::base::{self, BASE};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -130,8 +134,12 @@ pub fn publish(channel: Channel, packages: &Packages, key: &Path, push: bool) ->
     ensure!(key.is_file(), "no key at {}", key.display());
     let key = key.canonicalize()?;
 
-    let (sha, what) = match packages {
-        Packages::Run(run) => (check_run(&target, run)?, format!("run {run}")),
+    let (sha, base, what) = match packages {
+        Packages::Run(run) => {
+            let sha = check_run(&target, run)?;
+            let base = base_at(&sha)?;
+            (sha, base, format!("run {run}"))
+        }
         // Stable is signed by hand from what CI built for a reviewed commit;
         // packages from anywhere else would skip that.
         Packages::Downloaded { .. } if channel == Channel::Stable => {
@@ -139,11 +147,11 @@ pub fn publish(channel: Channel, packages: &Packages, key: &Path, push: bool) ->
         }
         Packages::Downloaded { commit, .. } => {
             ensure!(on_main(commit)?, "{commit} is not on main");
-            (commit.clone(), format!("main at {commit}"))
+            (commit.clone(), BASE.to_owned(), format!("main at {commit}"))
         }
     };
     let short: String = sha.chars().take(12).collect();
-    println!("publishing {what} to {channel} (main at {short})");
+    println!("publishing {what} to {channel} for {base} (main at {short})");
     ensure_builder()?;
 
     let staging = Path::new(STAGING);
@@ -180,9 +188,9 @@ pub fn publish(channel: Channel, packages: &Packages, key: &Path, push: bool) ->
             .arg(&old),
     )?;
 
-    stage(&target, &what, &downloads, &old, &site)?;
+    stage(&target, &base, &what, &downloads, &old, &site)?;
     for arch in ARCHES {
-        sign(&target, arch, &short, &site, &old, &staging, &key)?;
+        sign(&target, &base, arch, &short, &staging, &key)?;
     }
     println!("signed and verified");
 
@@ -204,7 +212,7 @@ pub fn publish(channel: Channel, packages: &Packages, key: &Path, push: bool) ->
         run_tool(Command::new("git").arg("-C").arg(&site).args(args))?;
     }
     println!("pushed; waiting for GitHub Pages to serve it");
-    if wait_until_served(&target, &site) {
+    if wait_until_served(&target, &base, &site) {
         println!("https://{}/ serves the new index", target.channel.domain());
     } else {
         // Published all the same: Pages is only being slow about it.
@@ -234,13 +242,13 @@ const SERVED_WITHIN: std::time::Duration = std::time::Duration::from_mins(5);
 /// The index is asked for with a query string nobody else uses, so the edge
 /// fetches it from Pages itself, and the plain address — the one apk asks
 /// for — is not touched until the new index is what it would get.
-fn wait_until_served(target: &Target, site: &Path) -> bool {
+fn wait_until_served(target: &Target, base: &str, site: &Path) -> bool {
     let deadline = std::time::Instant::now() + SERVED_WITHIN;
     let nonce = std::process::id();
     let mut attempt = 0u32;
     loop {
         let all = ARCHES.iter().all(|arch| {
-            let index = format!("{BASE}/{REPOSITORY}/{arch}/APKINDEX.tar.gz");
+            let index = format!("{base}/{REPOSITORY}/{arch}/APKINDEX.tar.gz");
             let Ok(pushed) = std::fs::read(site.join(&index)) else {
                 return false;
             };
@@ -264,17 +272,35 @@ fn wait_until_served(target: &Target, site: &Path) -> bool {
     }
 }
 
-/// Lay out the site: each architecture's packages, the key, and the page.
+/// Lay out the site: each architecture's packages for `base`, what is
+/// published for every other Alpine release, the key, and the page.
 ///
 /// A package whose version is already published keeps the published file.
 /// CI rebuilds everything, and the builds are not yet reproducible, so the
 /// same version comes out with a different hash each time; replacing it would
 /// break the cached index of every system that already has it, for no change.
 /// The flip side: a change ships only with a new pkgver or pkgrel.
-fn stage(target: &Target, what: &str, downloads: &Path, old: &Path, site: &Path) -> Result<()> {
+fn stage(
+    target: &Target,
+    base: &str,
+    what: &str,
+    downloads: &Path,
+    old: &Path,
+    site: &Path,
+) -> Result<()> {
+    std::fs::create_dir_all(site)?;
+    for other in other_bases(old, base)? {
+        println!("  {other}: kept as published");
+        run_tool(
+            Command::new("cp")
+                .arg("-R")
+                .arg(old.join(&other))
+                .arg(site.join(&other)),
+        )?;
+    }
     for arch in ARCHES {
-        let dir = site.join(BASE).join(REPOSITORY).join(arch);
-        let published = old.join(BASE).join(REPOSITORY).join(arch);
+        let dir = site.join(base).join(REPOSITORY).join(arch);
+        let published = old.join(base).join(REPOSITORY).join(arch);
         std::fs::create_dir_all(&dir)?;
         let from = downloads.join(format!("packages-{arch}"));
         let (mut new, mut kept) = (Vec::new(), 0);
@@ -326,18 +352,18 @@ fn stage(target: &Target, what: &str, downloads: &Path, old: &Path, site: &Path)
 /// Index and sign one architecture, then check it the way a system would.
 fn sign(
     target: &Target,
+    base: &str,
     arch: &str,
     short: &str,
-    site: &Path,
-    old: &Path,
     staging: &Path,
     key: &Path,
 ) -> Result<()> {
+    let (site, old) = (staging.join("site"), staging.join("old"));
     println!("signing the {arch} index");
     run_tool(
         Command::new("docker")
             .args(["run", "--rm", "--user", "root"])
-            .args(["--env", &format!("VERSION={BASE}")])
+            .args(["--env", &format!("VERSION={base}")])
             .args(["--env", &format!("REPO={REPOSITORY}")])
             .args(["--env", &format!("KEY={}", target.key_name)])
             .arg("-v")
@@ -420,6 +446,52 @@ fn check_run(target: &Target, run: &str) -> Result<String> {
         "run {run} did not succeed ({conclusion})"
     );
     Ok(sha.to_string())
+}
+
+/// The Alpine release a commit's packages are built on, as its image's build
+/// script names it. Asked of the commit and not of this checkout: a respin of
+/// an older release is published by main's code.
+fn base_at(sha: &str) -> Result<String> {
+    let out = Command::new("gh")
+        .args(["api", "-H", "Accept: application/vnd.github.raw"])
+        .arg(format!(
+            "repos/{{owner}}/{{repo}}/contents/{BUILD_ISO}?ref={sha}"
+        ))
+        .output()
+        .context("running gh")?;
+    if !out.status.success() {
+        bail!(
+            "reading {BUILD_ISO} at {sha}: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        );
+    }
+    base_of(&String::from_utf8_lossy(&out.stdout))
+        .with_context(|| format!("{BUILD_ISO} at {sha} names no Alpine release"))
+}
+
+/// Where a commit says which Alpine release it builds on.
+const BUILD_ISO: &str = "ci/build-iso.sh";
+
+/// The Alpine release [`BUILD_ISO`] names.
+fn base_of(script: &str) -> Option<String> {
+    let name = script
+        .lines()
+        .find_map(|l| l.strip_prefix("ALPINE_VERSION=\"${ALPINE_VERSION:-"))?
+        .strip_suffix("}\"")?;
+    base::next(name).map(|_| name.to_owned())
+}
+
+/// The other Alpine releases a published site has packages for.
+fn other_bases(published: &Path, base: &str) -> Result<Vec<String>> {
+    let mut out = Vec::new();
+    for entry in std::fs::read_dir(published)? {
+        let name = entry?.file_name().to_string_lossy().into_owned();
+        if name != base && base::next(&name).is_some() {
+            out.push(name);
+        }
+    }
+    out.sort();
+    Ok(out)
 }
 
 /// Whether `sha` is main or a commit main has moved past.
@@ -575,8 +647,9 @@ fn dev_stamped(file: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{Target, dev_stamped, rebuilt_in_place};
+    use super::{ARCHES, BUILD_ISO, Target, base_of, dev_stamped, rebuilt_in_place, stage};
     use alpymist_core::Channel;
+    use alpymist_core::base::BASE;
 
     #[test]
     fn each_channel_has_its_public_key_here() {
@@ -584,6 +657,57 @@ mod tests {
             let target = Target::of(channel);
             assert!(std::path::Path::new("..").join(target.public_key).is_file());
         }
+    }
+
+    #[test]
+    fn a_commit_says_which_alpine_it_is_for() {
+        let script = std::fs::read_to_string(std::path::Path::new("..").join(BUILD_ISO)).unwrap();
+        assert_eq!(base_of(&script).as_deref(), Some(BASE));
+        assert_eq!(
+            base_of("ALPINE_VERSION=\"${ALPINE_VERSION:-../v3.24}\""),
+            None
+        );
+    }
+
+    /// Publishing for one Alpine release, the newer or the older, leaves the
+    /// other's packages and index where systems look for them.
+    #[test]
+    fn publishing_one_alpine_release_keeps_the_others() {
+        let root = std::env::temp_dir().join(format!("alpymist-publish-{}", std::process::id()));
+        std::fs::remove_dir_all(&root).ok();
+        let write = |path: String, text: &str| {
+            let path = root.join(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        };
+        for arch in ARCHES {
+            for base in ["v3.24", "v3.25"] {
+                write(format!("old/{base}/alpymist/{arch}/a-1-r1.apk"), base);
+                write(format!("old/{base}/alpymist/{arch}/APKINDEX.tar.gz"), base);
+            }
+            write(format!("new/packages-{arch}/a-1-r2.apk"), "new");
+        }
+        write("old/.git/config".into(), "");
+        let mut target = Target::of(Channel::Stable);
+        target.public_key = "../aports/alpymist-keys/alpymist-2026.rsa.pub";
+
+        let (old, new, site) = (root.join("old"), root.join("new"), root.join("site"));
+        stage(&target, "v3.24", "a run", &new, &old, &site).unwrap();
+        for arch in ARCHES {
+            let files = |base: &str| {
+                let dir = site.join(base).join("alpymist").join(arch);
+                let mut names: Vec<_> = std::fs::read_dir(dir)
+                    .unwrap()
+                    .map(|e| e.unwrap().file_name().into_string().unwrap())
+                    .collect();
+                names.sort();
+                names
+            };
+            assert_eq!(files("v3.24"), ["a-1-r2.apk"]);
+            assert_eq!(files("v3.25"), ["APKINDEX.tar.gz", "a-1-r1.apk"]);
+        }
+        assert!(!site.join(".git").exists());
+        std::fs::remove_dir_all(&root).ok();
     }
 
     #[test]

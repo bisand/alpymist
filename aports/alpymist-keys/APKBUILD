@@ -15,8 +15,8 @@
 # (ADR 0006).
 #
 # The guest repository's key is kept the same way: a second Mesa, for virtual
-# machines, signed by its own CI, which `alpymist guest on` trusts and
-# `alpymist guest off` distrusts (ADR 0018).
+# machines on Alpine 3.24, signed by its own CI, which only a system that asked
+# for it trusts (ADR 0018). It goes once no system on 3.24 is left to.
 pkgname=alpymist-keys
 pkgver=2026
 pkgrel=2

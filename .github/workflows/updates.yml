@@ -217,9 +217,9 @@ jobs:
           gh issue create --title "$title" --body "Alpine $latest is latest-stable; Alpymist is on $ours. What moving takes, from ADR 0031:
 
           - [ ] every \`$ours\` in the code moved together (\`git grep -n '$ours'\`)
-          - [ ] bisand/alpymist-mesa moved to $latest, its nightly run green
-          - [ ] a repository path for $latest on stable, dev and guest; $ours kept and still respun until its end of life
-          - [ ] a command beside \`alpymist channel\` that moves a system's \`/etc/apk/repositories\`, run by hand and offered by Settings
+          - [ ] every package the aports and the image name is in $latest, and every file and program of theirs that ours names by path
+          - [ ] \`alpymist base upgrade\` tried from $ours in a virtual machine, to a desktop with its bar and sound
+          - [ ] the last release on $ours is out before the move is merged; it goes on being respun until $ours ends
           - [ ] a release of ours that is the move"
 
   failed:

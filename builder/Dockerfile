@@ -4,7 +4,7 @@
 # release Alpine's stable branch does not follow: ci/build-packages.sh has
 # rustup, itself Alpine's package, fetch the version rust-toolchain.toml names
 # (ADR 0005's addendum of 2026-12-14).
-FROM alpine:3.24
+FROM alpine:3.25
 
 # abuild: Alpine package building. mkinitfs/xorriso/squashfs: ISO assembly.
 RUN apk add --no-cache \

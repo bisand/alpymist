@@ -4,26 +4,19 @@
 //! the key its index is signed with (ADR 0006). Setting it switches both;
 //! upgrading to it is apk's, as `alpymist channel` does after switching.
 //!
-//! Guest graphics is a line and a key of the same kind, beside the channel's
-//! and independent of it: a Mesa with the driver for a virtual machine's 3D
-//! (ADR 0018). `alpymist guest` upgrades after switching.
-//!
 //! Moving to the next Alpine release is `alpymist base upgrade` in a
 //! terminal, started by its button and by nothing else: it checks, says what
 //! it will do and asks before it changes anything (ADR 0031).
 
 use crate::env::Env;
 use crate::model::{Applies, Choice, Kind, Scope, Setting, Value};
-use alpymist_core::{Channel, guest};
+use alpymist_core::Channel;
 use std::io::ErrorKind;
 
 /// apk's repositories.
 pub const REPOSITORIES: &str = "etc/apk/repositories";
 /// Where apk looks for keys.
 pub const APK_KEYS: &str = "etc/apk/keys";
-
-/// The guest graphics setting.
-pub const GUEST: &str = "updates.guest-graphics";
 
 /// Moving to the next Alpine release.
 pub const BASE: &str = "updates.base";
@@ -44,19 +37,6 @@ pub fn settings() -> Vec<Setting> {
             scope: Scope::Account,
             applies: Applies::Now,
         },
-        Setting {
-            id: GUEST,
-            title: "Graphics for a virtual machine",
-            description: "In a virtual machine, draw with the host's graphics card: \
-                          a second build of Mesa, from a repository of its own.",
-            keywords: &[
-                "vm", "virtual", "qemu", "utm", "virgl", "mesa", "guest", "3d",
-            ],
-            kind: Kind::Switch,
-            default: Value::Bool(false),
-            scope: Scope::System,
-            applies: Applies::NextUpdate,
-        },
     ]
 }
 
@@ -76,8 +56,7 @@ fn channel() -> Setting {
     }
 }
 
-/// The channel the repositories file follows, or whether it follows the
-/// guest repository.
+/// The channel the repositories file follows.
 pub fn get(env: &Env, s: &Setting) -> Result<Value, String> {
     if s.id == BASE {
         // Nothing to read: it is a thing to do, not a thing to be.
@@ -85,9 +64,6 @@ pub fn get(env: &Env, s: &Setting) -> Result<Value, String> {
     }
     let path = env.system(REPOSITORIES);
     let text = std::fs::read_to_string(&path).map_err(|e| crate::io_error(&path, &e))?;
-    if s.id == GUEST {
-        return Ok(Value::Bool(guest::follows(&text)));
-    }
     Ok(Value::Text(
         Channel::of_repositories(&text)
             .unwrap_or(Channel::Stable)
@@ -101,9 +77,6 @@ pub fn get(env: &Env, s: &Setting) -> Result<Value, String> {
 pub fn set(env: &Env, s: &Setting, value: Option<&Value>) -> Result<(), String> {
     if s.id == BASE {
         return super::system::in_terminal("alpymist base upgrade");
-    }
-    if s.id == GUEST {
-        return set_guest(env, value.and_then(Value::as_bool).unwrap_or(false));
     }
     let to: Channel = value.and_then(Value::as_text).unwrap_or("stable").parse()?;
     if let Some(key) = to.opt_in_key() {
@@ -119,25 +92,6 @@ pub fn set(env: &Env, s: &Setting, value: Option<&Value>) -> Result<(), String> 
         if let Some(key) = other.opt_in_key() {
             distrust(env, key)?;
         }
-    }
-    Ok(())
-}
-
-/// Follow the guest repository or stop, as root, in the order the channel
-/// keeps: its key trusted before its index can be read, and its line gone
-/// before the key is.
-fn set_guest(env: &Env, on: bool) -> Result<(), String> {
-    if on {
-        trust(env, guest::KEY)?;
-    }
-    let path = env.system(REPOSITORIES);
-    let text = std::fs::read_to_string(&path).map_err(|e| crate::io_error(&path, &e))?;
-    let rewritten = guest::rewrite_repositories(&text, on);
-    if rewritten != text {
-        crate::generated::replace(&path, &rewritten)?;
-    }
-    if !on {
-        distrust(env, guest::KEY)?;
     }
     Ok(())
 }
@@ -173,14 +127,13 @@ fn distrust(env: &Env, key: &str) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{APK_KEYS, GUEST, REPOSITORIES};
+    use super::{APK_KEYS, REPOSITORIES};
     use crate::env::Env;
     use crate::{Settings, Value};
-    use alpymist_core::{Channel, guest};
+    use alpymist_core::Channel;
     use std::sync::Mutex;
 
-    const INSTALLED: &str = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main\n\
-                             https://pkgs.alpymist.org/v3.24/alpymist\n";
+    const CHANNEL: &str = "updates.channel";
 
     /// A system as installed, under the root `Env::test` gives a directory:
     /// its repositories, and the keys alpymist-keys ships outside apk's
@@ -193,44 +146,38 @@ mod tests {
         let d = env.root.clone();
         let shipped = d.join(Channel::SHIPPED_KEYS.trim_start_matches('/'));
         std::fs::create_dir_all(&shipped).unwrap();
-        std::fs::write(shipped.join(guest::KEY), "guest key\n").unwrap();
+        std::fs::write(
+            shipped.join(Channel::Dev.opt_in_key().unwrap()),
+            "dev key\n",
+        )
+        .unwrap();
         std::fs::create_dir_all(d.join("etc/apk")).unwrap();
-        std::fs::write(d.join(REPOSITORIES), INSTALLED).unwrap();
+        std::fs::write(d.join(REPOSITORIES), installed(Channel::Stable)).unwrap();
         (env, d)
     }
 
-    #[test]
-    fn guest_graphics_is_off_until_asked_for() {
-        static RAN: Mutex<Vec<String>> = Mutex::new(Vec::new());
-        let (env, d) = system("default", &RAN);
-        assert_eq!(Settings::new().get(&env, GUEST), Ok(Value::Bool(false)));
-        assert!(!d.join(APK_KEYS).join(guest::KEY).exists());
+    fn installed(channel: Channel) -> String {
+        format!(
+            "https://dl-cdn.alpinelinux.org/alpine/v3.24/main\n{}\n",
+            channel.repository("v3.24")
+        )
     }
 
     #[test]
-    fn turning_guest_graphics_on_trusts_its_key_and_off_distrusts_it() {
+    fn following_dev_trusts_its_key_and_stable_distrusts_it() {
         static RAN: Mutex<Vec<String>> = Mutex::new(Vec::new());
         let (env, d) = system("switch", &RAN);
         let settings = Settings::new();
-        let key = d.join(APK_KEYS).join(guest::KEY);
+        let key = d.join(APK_KEYS).join(Channel::Dev.opt_in_key().unwrap());
         let repositories = || std::fs::read_to_string(d.join(REPOSITORIES)).unwrap();
 
-        settings.set(&env, GUEST, "on", false).unwrap();
-        assert_eq!(settings.get(&env, GUEST), Ok(Value::Bool(true)));
-        assert_eq!(
-            repositories(),
-            format!("{INSTALLED}{}\n", guest::REPOSITORY)
-        );
-        assert_eq!(std::fs::read_to_string(&key).unwrap(), "guest key\n");
-        // The channel is its own line and stays where it was.
-        assert_eq!(
-            settings.get(&env, "updates.channel"),
-            Ok(Value::Text("stable".into()))
-        );
+        settings.set(&env, CHANNEL, "dev", false).unwrap();
+        assert_eq!(settings.get(&env, CHANNEL), Ok(Value::Text("dev".into())));
+        assert_eq!(repositories(), installed(Channel::Dev));
+        assert_eq!(std::fs::read_to_string(&key).unwrap(), "dev key\n");
 
-        settings.set(&env, GUEST, "off", false).unwrap();
-        assert_eq!(settings.get(&env, GUEST), Ok(Value::Bool(false)));
-        assert_eq!(repositories(), INSTALLED);
+        settings.set(&env, CHANNEL, "stable", false).unwrap();
+        assert_eq!(repositories(), installed(Channel::Stable));
         assert!(
             !key.exists(),
             "apk would still trust it for every repository"
@@ -241,16 +188,14 @@ mod tests {
     fn without_the_shipped_key_nothing_is_followed() {
         static RAN: Mutex<Vec<String>> = Mutex::new(Vec::new());
         let (env, d) = system("nokey", &RAN);
-        std::fs::remove_file(
-            d.join(Channel::SHIPPED_KEYS.trim_start_matches('/'))
-                .join(guest::KEY),
-        )
-        .unwrap();
-        let e = Settings::new().set(&env, GUEST, "on", false).unwrap_err();
+        std::fs::remove_dir_all(d.join(Channel::SHIPPED_KEYS.trim_start_matches('/'))).unwrap();
+        let e = Settings::new()
+            .set(&env, CHANNEL, "dev", false)
+            .unwrap_err();
         assert!(e.to_string().contains("alpymist-keys"), "{e}");
         assert_eq!(
             std::fs::read_to_string(d.join(REPOSITORIES)).unwrap(),
-            INSTALLED
+            installed(Channel::Stable)
         );
     }
 }

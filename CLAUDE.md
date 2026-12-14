@@ -206,14 +206,22 @@ the page again, with `ALPYMIST_BLESS=1 cargo test -p alpymist --test
 every_setting`, and committing it. Editing the page by hand only fails the
 test; its wording lives in the test.
 
-**Mesa is not built here, and the guest key is trusted only on request.**
-The Mesa with the virgl driver comes from `bisand/alpymist-mesa`'s own
-repository, which a system follows only when asked (`alpymist guest on`, or
-the installer's switch in a virtual machine). Putting a Mesa in `aports/`
-would install it on every machine at the next upgrade, and installing
-`alpymist-guest-2026.rsa.pub` to `/etc/apk/keys` in `alpymist-keys` would have
-every system trust that repository's CI. See
+**Mesa is not built here, and the guest key is trusted on no system by
+default.** Alpine's Mesa has the virgl driver from 3.25. On 3.24 it comes from
+`bisand/alpymist-mesa`'s own repository, which only a system that asked
+follows, and `alpymist base upgrade` takes that line and its key away.
+Installing `alpymist-guest-2026.rsa.pub` to `/etc/apk/keys` in `alpymist-keys`
+would have every system trust that repository's CI. See
 [ADR 0018](docs/adr/0018-guest-graphics.md).
+
+**One Alpine release, named in one constant, and the older ones still
+served.** `BASE` in `crates/alpymist-core/src/base.rs` is the release
+everything is built on; a test beside it holds the Dockerfile, the image, the
+site and the manual to it. `cargo xtask publish` replaces only the packages of
+the release the run's commit was built on and carries the others over. Never
+merge a move to the next release before the last release on this one is out:
+systems get `alpymist base upgrade`, and its fixes, only from the repository
+they are on. See [ADR 0031](docs/adr/0031-following-alpine-and-upstream.md).
 
 **squint's, validity-fprintd's and cliamp's `sha512sums` are real pins.** They are the
 aports fetched from upstream, named in `FETCHED` in `ci/build-packages.sh`,

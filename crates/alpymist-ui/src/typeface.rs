@@ -8,7 +8,7 @@
 //! Why Fira Mono and not Fira Code: at this tier Denise does not shape text, so
 //! Fira Code's programming ligatures never apply, and Fira Code is Fira Mono
 //! plus exactly those ligatures. The two render identically here, and Fira Mono
-//! is a tenth the size and already in Alpine's `font-fira-ttf`. Ligatures would
+//! is a tenth the size and already in Alpine's `font-fira-mono-ttf`. Ligatures would
 //! also be actively unwanted — a hostname field turning `->` into an arrow is a
 //! bug, not a feature.
 
@@ -19,7 +19,7 @@ use denise_text::{FontId, TextEngine, TextStyle, TrueTypeSource};
 
 /// Where the interface font lives on an Alpymist system.
 ///
-/// This is Alpine's own path from `font-fira-ttf`, not a copy of our own: the
+/// This is Alpine's own path from `font-fira-mono-ttf`, not a copy of our own: the
 /// image already installs that package, and copying the file somewhere else
 /// would mean shipping the same 171 KB twice and keeping them in step.
 pub const FONT_PATH: &str = "/usr/share/fonts/TTF/FiraMono-Regular.ttf";

@@ -104,7 +104,7 @@ impl Env {
 }
 
 /// This process's user id, asked of the kernel and not read from `/proc`:
-/// the installer runs `alpymist guest on` in the new system before anything
+/// the installer may run this in the new system before anything
 /// is mounted there, and taking root for someone else sent it to pkexec.
 fn uid() -> u32 {
     rustix::process::getuid().as_raw()

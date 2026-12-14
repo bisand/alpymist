@@ -678,7 +678,6 @@ pub fn rows(step: Step, a: &Answers) -> Vec<Row> {
             Some(check) => {
                 let mut rows = vec![Row::note(check.verdict.describe()), Row::gap()];
                 rows.extend(check.reasons.iter().map(|r| Row::note(format!("· {r}"))));
-                rows.extend(guest_rows(a));
                 rows
             }
             None => vec![Row::note("This machine was not probed.")],
@@ -714,9 +713,6 @@ pub fn rows(step: Step, a: &Answers) -> Vec<Row> {
                     .as_ref()
                     .map(|reader| Row::note(format!("Fingerprint {reader}, with its driver"))),
             )
-            .chain((a.guest_graphics == Some(true)).then(|| {
-                Row::note("Graphics    the host's graphics card, from the guest repository")
-            }))
             .chain([
                 // Last, after everything it summarises, so it is the final thing
                 // read before pressing Install.
@@ -744,25 +740,6 @@ pub fn rows(step: Step, a: &Answers) -> Vec<Row> {
             Row::note("Sign in with the account you just created."),
         ],
     }
-}
-
-/// In a virtual machine: the offer of the guest repository's Mesa, after
-/// what the probe said. Nothing on a machine it is not for.
-fn guest_rows(a: &Answers) -> Vec<Row> {
-    let Some(on) = a.guest_graphics else {
-        return Vec::new();
-    };
-    vec![
-        Row::gap(),
-        Row::toggle(
-            format!(
-                "[{}] Draw with the host's graphics card in this virtual machine",
-                mark(on)
-            ),
-            on,
-        ),
-        Row::note("  Alpine's Mesa cannot; this takes Mesa from Alpymist's guest repository."),
-    ]
 }
 
 fn mark(on: bool) -> char {
@@ -862,15 +839,12 @@ pub fn choose(step: Step, index: usize, a: &mut Answers) {
                 });
             }
         }
-        // The one thing to choose here, where it is offered at all.
-        Step::Desktop => {
-            if let Some(on) = a.guest_graphics
-                && rows[index].kind == RowKind::Toggle
-            {
-                a.guest_graphics = Some(!on);
-            }
-        }
-        Step::Welcome | Step::Account | Step::Confirm | Step::Install | Step::Done => {}
+        Step::Welcome
+        | Step::Account
+        | Step::Desktop
+        | Step::Confirm
+        | Step::Install
+        | Step::Done => {}
     }
 }
 
@@ -1151,38 +1125,6 @@ mod tests {
         }
         assert_eq!(a, before);
         assert!(selectable(Step::Desktop, &a).is_empty());
-    }
-
-    /// In a virtual machine the Desktop screen has one thing to choose: the
-    /// guest repository's Mesa, on until turned off, and said again on the
-    /// summary only while it is on.
-    #[test]
-    fn a_virtual_machine_is_offered_guest_graphics_and_may_decline() {
-        let mut a = Answers {
-            hyprland: Some(Check {
-                verdict: Verdict::Slow,
-                reasons: vec!["renderer \"llvmpipe\" is a CPU rasteriser".into()],
-            }),
-            guest_graphics: Some(true),
-            ..answers()
-        };
-        let at = selectable(Step::Desktop, &a);
-        assert_eq!(at.len(), 1, "one toggle and nothing else");
-        let said = |a: &Answers| {
-            rows(Step::Confirm, a)
-                .iter()
-                .any(|r| r.text.starts_with("Graphics"))
-        };
-        assert!(rows(Step::Desktop, &a)[at[0]].text.starts_with("[x]"));
-        assert!(said(&a));
-
-        choose(Step::Desktop, at[0], &mut a);
-        assert_eq!(a.guest_graphics, Some(false));
-        assert!(rows(Step::Desktop, &a)[at[0]].text.starts_with("[ ]"));
-        assert!(!said(&a));
-
-        choose(Step::Desktop, at[0], &mut a);
-        assert_eq!(a.guest_graphics, Some(true));
     }
 
     #[test]

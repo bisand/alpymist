@@ -8,8 +8,8 @@
 set -euo pipefail
 
 ARCH="${1:-$(uname -m)}"
-ALPINE_BRANCH="${ALPINE_BRANCH:-3.24-stable}"
-ALPINE_VERSION="${ALPINE_VERSION:-v3.24}"
+ALPINE_BRANCH="${ALPINE_BRANCH:-3.25-stable}"
+ALPINE_VERSION="${ALPINE_VERSION:-v3.25}"
 # What the image is named after. A release run passes its tag; otherwise it is
 # the version every first-party package in it is built with, read off one of
 # them, since `cargo xtask version` makes them all the workspace's (ADR 0008).

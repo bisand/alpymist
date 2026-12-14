@@ -77,24 +77,6 @@ elsewhere first. A repository you added yourself has to have packages for the
 new release too; put a `#` before its line in `/etc/apk/repositories` if it
 does not.
 
-## Graphics in a virtual machine
-
-Alpine's graphics drivers lack the one that lets a virtual machine draw
-with its host's graphics card. Alpymist publishes Alpine's Mesa with that
-driver added, in a repository of its own that a system follows only when
-asked. In a virtual machine with a virtio-gpu display the installer offers
-it; afterwards:
-
-```sh
-alpymist guest               # whether this system follows it
-doas alpymist guest on       # follow it, trust its key, upgrade
-doas alpymist guest off      # stop, distrust it, back to Alpine's Mesa
-```
-
-It does nothing for a machine that is not a virtual machine. A system that
-follows it needs that repository to answer for `apk upgrade` to work, as it
-needs its channel's.
-
 ## What an update is trusting
 
 Every package comes from a repository whose index is signed, and the index

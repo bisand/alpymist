@@ -8,7 +8,7 @@
 /// The Alpine release this Alpymist is built on, and what the installer gives
 /// a new system. `ci/build-iso.sh`, `builder/Dockerfile` and the site name it
 /// too; a test here holds them to this one.
-pub const BASE: &str = "v3.24";
+pub const BASE: &str = "v3.25";
 
 /// The address one line of a repositories file names, without its `@tag`.
 /// `None` for a blank line and for one that is commented out.
@@ -55,7 +55,7 @@ pub fn next(base: &str) -> Option<String> {
 #[must_use]
 pub fn rewrite_repositories(text: &str, from: &str, to: &str) -> String {
     let mut out = String::with_capacity(text.len());
-    for line in crate::guest::rewrite_repositories(text, false).lines() {
+    for line in text.lines().filter(|l| !crate::guest::is_line(l)) {
         if address(line).is_some_and(|a| a.split('/').any(|part| part == from)) {
             out.push_str(&line.replace(&format!("/{from}/"), &format!("/{to}/")));
         } else {
@@ -69,7 +69,8 @@ pub fn rewrite_repositories(text: &str, from: &str, to: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::{BASE, next, of_repositories, rewrite_repositories};
-    use crate::{Channel, guest};
+    use crate::Channel;
+    use crate::guest::REPOSITORY;
 
     const INSTALLED: &str = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main\n\
                              https://dl-cdn.alpinelinux.org/alpine/v3.24/community\n\
@@ -121,11 +122,12 @@ mod tests {
     /// there is no guest repository for it.
     #[test]
     fn the_guest_repository_is_left_behind() {
-        let on = guest::rewrite_repositories(INSTALLED, true);
-        assert_eq!(
-            rewrite_repositories(&on, "v3.24", "v3.25"),
-            INSTALLED.replace("v3.24", "v3.25")
-        );
+        for line in [REPOSITORY.to_owned(), format!("@guest {REPOSITORY}/")] {
+            assert_eq!(
+                rewrite_repositories(&format!("{INSTALLED}{line}\n"), "v3.24", "v3.25"),
+                INSTALLED.replace("v3.24", "v3.25")
+            );
+        }
     }
 
     #[test]

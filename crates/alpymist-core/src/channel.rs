@@ -174,7 +174,10 @@ mod tests {
         assert_eq!(Channel::of_repositories(text), None);
         assert_eq!(
             Channel::Dev.rewrite_repositories(text),
-            format!("{text}https://dev.pkgs.alpymist.org/v3.24/alpymist\n")
+            format!(
+                "{text}https://dev.pkgs.alpymist.org/{}/alpymist\n",
+                crate::base::BASE
+            )
         );
     }
 

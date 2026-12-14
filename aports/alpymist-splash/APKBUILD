@@ -12,7 +12,7 @@ license="MIT OR Apache-2.0"
 makedepends="libxkbcommon-dev linux-pam-dev"
 # The font is a runtime suggestion: without it the splash falls back to
 # Denise's built-in bitmap and still reads correctly.
-depends="font-fira-ttf $pkgname-picture=$pkgver-r$pkgrel"
+depends="font-fira-mono-ttf $pkgname-picture=$pkgver-r$pkgrel"
 subpackages="$pkgname-openrc $pkgname-boot:boot:noarch $pkgname-picture:picture:noarch"
 options="!check"  # the test suite runs in CI, not in the package build
 source="alpymist-splash.initd alpymist-splash-done.initd"
