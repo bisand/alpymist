@@ -53,7 +53,7 @@ chose dev, and is removed again on the way back.
 
 ## Graphics in a virtual machine
 
-Alpine 3.24's graphics drivers lack the one that lets a virtual machine draw
+Alpine's graphics drivers lack the one that lets a virtual machine draw
 with its host's graphics card. Alpymist publishes Alpine's Mesa with that
 driver added, in a repository of its own that a system follows only when
 asked. In a virtual machine with a virtio-gpu display the installer offers
