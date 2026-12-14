@@ -82,7 +82,7 @@
 		{
 			tag: 'rust',
 			title: 'First-party code in Rust',
-			body: 'The installer, the login and lock screens, Settings, the store, the menu and the popups under the bar are Rust, drawn with DeniseUI, a Rust UI toolkit for Windows, macOS and Linux. unsafe is denied workspace-wide and confined to one short file that talks to EGL, where there is no other way.',
+			body: 'The installer, the login and lock screens, Settings, the store, the menu and the popups under the bar are Rust, drawn with DeniseUI, a Rust UI toolkit for Windows, macOS and Linux. unsafe is forbidden everywhere but in two short files that talk to C, one to EGL and one to PAM, where there is no other way.',
 			href: '/docs/adr/0004-unsafe-and-musl-linking/'
 		},
 		{
