@@ -46,4 +46,7 @@ build() {
 package() {
 	install -Dm755 "$_release"/alpymist-wifi \
 		"$pkgdir"/usr/bin/alpymist-wifi
+	# iwd is started when D-Bus answers, and not before.
+	install -Dm644 "$builddir"/desktop/rc.conf.d/alpymist-dbus.conf \
+		"$pkgdir"/etc/rc.conf.d/alpymist-dbus.conf
 }
