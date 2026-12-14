@@ -125,10 +125,15 @@ that could drift.
 Installed systems upgrade with `apk upgrade`; an ISO is only for installing
 (ADR 0006). They follow one of two channels:
 
-- **stable**, `https://pkgs.alpymist.org/v3.24/alpymist`: Release runs,
+- **stable**, `https://pkgs.alpymist.org/v3.25/alpymist`: Release runs,
   signed by hand. What the installer sets up.
-- **dev**, `https://dev.pkgs.alpymist.org/v3.24/alpymist`: every push to
+- **dev**, `https://dev.pkgs.alpymist.org/v3.25/alpymist`: every push to
   main, signed by CI with the dev key.
+
+Each address is for one Alpine release. A publish replaces the packages of the
+release its run was built on and carries the others over, so systems still on
+the one before keep being served, and Respin goes on rebuilding the last
+release made for it until Alpine stops maintaining it (ADR 0031).
 
 ```sh
 alpymist channel                  # which one this system follows
@@ -166,12 +171,13 @@ Keep an offline copy of the dev signing key as well, and never put it in
 ### The guest repository
 
 A third address, `https://guest.pkgs.alpymist.org/v3.24/guest`, is not a
-channel and is not built here. It carries Alpine's Mesa with the virgl driver,
+channel and is not built here. It is for systems still on Alpine 3.24 and ends
+with them: 3.25's own Mesa has the driver. It carries Alpine's Mesa with the virgl driver,
 for Alpymist in a virtual machine (ADR 0018), and
 [`bisand/alpymist-mesa`](https://github.com/bisand/alpymist-mesa) builds,
-signs and publishes it each night that Alpine's mesa has moved. A system
+signs and publishes it each night that 3.24's mesa has moved. A system
 follows it beside its channel, when the installer's switch was left on or
-after `doas alpymist guest on`.
+after `doas alpymist guest on`, until `alpymist base upgrade` takes it out.
 
 What this repository holds of it is the public key, in `alpymist-keys`
 beside dev's and trusted the same way, only on request. The private key is at
@@ -203,7 +209,7 @@ gh secret set STABLE_CHANNEL_SIGNING_KEY --env stable-channel \
 
 ## Publishing stable
 
-The repository at `https://pkgs.alpymist.org/v3.24/alpymist` is a GitHub
+The repository at `https://pkgs.alpymist.org/v3.25/alpymist` is a GitHub
 Pages site (`bisand/alpymist-packages`). Installed systems have it in
 `/etc/apk/repositories` and trust it through `alpymist-keys`.
 

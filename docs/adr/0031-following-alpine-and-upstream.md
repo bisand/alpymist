@@ -187,3 +187,27 @@ open above.
   v3.24, and the release on v3.25 is the one after it.
 - **The code has one constant**, `BASE` in `alpymist-core`. What is not Rust
   names the release too, and a test there fails when one of them differs.
+
+## Addendum, 2026-12-14: two Alpine releases at once
+
+Systems move when their owner says so, so for a time some are on v3.24 and some
+on v3.25, and both have to be served.
+
+- **A publish replaces one Alpine release's packages and carries the others
+  over.** Each publish force-pushes the whole site, and it used to hold only
+  what that publish brought: the first one for v3.25 would have taken v3.24's
+  away, and with it `apk upgrade` on every system still there. Which release a
+  run is for is read from `ci/build-iso.sh` at the run's commit, and not from
+  the code that publishes, which is always main's.
+- **Respin looks at the latest release, and then at the last one made for each
+  older Alpine release** until Alpine stops maintaining it, by the date in its
+  `releases.json`: 0.6.4 for v3.24 until 2028-06-01. It starts one a day, the
+  latest first.
+- **An older line gets respins and no fixes.** A respin is the same source. A
+  fix of ours for v3.24 would take a release made from a branch, whose commits
+  are not on main, and `publish` refuses that. Moving is what brings fixes.
+- **Dev has one line.** Main is on v3.25, so dev's v3.24 packages stay as the
+  last push before the move left them: enough for a system there to run
+  `alpymist base upgrade`, which is all it is for.
+- **The last release on the old base goes first.** The move is merged only once
+  0.6.4, with the command in it, is on stable.

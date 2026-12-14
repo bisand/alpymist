@@ -78,3 +78,35 @@ manifest on that same server, and no signature that rustup checks. It is one
 more party to trust, the same one that CI's checks, `publish` and everybody's
 own builds already trusted. Still not edge's package, for the reason above.
 The base stays 3.24, and what we compile still links 3.24's musl libraries.
+
+## Addendum, 2026-12-14: the base is 3.25
+
+Alpine 3.25.0 came out on 2026-12-03, and Alpymist is built on it from the
+release after 0.6.4. The reasons above still hold, with the number changed:
+builder and image are the same release, and Hyprland is 0.54.3 in both. Why on
+3.25.0, and how a system is moved, are in
+[ADR 0031](0031-following-alpine-and-upstream.md)'s addendum of the same day.
+
+**What 3.25 changed for us.** All of it was found by building every package on
+it and moving an installed system, not by reading its notes:
+
+- **`pipewire` no longer has `/usr/libexec/pipewire-launcher`**, the program
+  every account's `hyprland.conf` starts sound with. Alpine wants OpenRC's
+  services for a user, which need a session bus of their own beside the
+  desktop's. Without sound Waybar runs out of file descriptors and ends, so a
+  moved system had a wallpaper and nothing else. `alpymist-desktop` ships a
+  launcher at that path, since the line that names it is in files that are
+  the accounts' own and no upgrade may change.
+- **Fira Mono is a package of its own**, `font-fira-mono-ttf`. With
+  `font-fira-ttf` alone the splash, the greeter and the installer draw with the
+  built-in bitmap, and say nothing.
+- **abuild looks in `~/.config/abuild`** unless `~/.abuild` is there, so
+  `ci/build-packages.sh` makes `~/.abuild` first.
+- **polkit's PAM service is in `/usr/lib/pam.d`.** Settings already read it
+  from there when `/etc` has none (ADR 0016).
+- **Mesa has the virgl driver**, so guest graphics end here
+  ([ADR 0018](0018-guest-graphics.md)'s addendum).
+
+No package that ours or the image name is missing from 3.25, on either
+architecture. cliamp has to be built again, for a newer libFLAC, which a build
+on another base does in any case.

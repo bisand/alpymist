@@ -125,3 +125,23 @@ APKBUILD builds virgl itself. Then: stop the schedule, make
 `alpymist guest` and the installer's switch say there is nothing to turn on,
 and record it here in an addendum. Moving Alpymist to a new Alpine release
 changes the `v3.24` in the repository's address with the channels' (ADR 0006).
+
+## Addendum, 2026-12-14: it ended with Alpine 3.25
+
+Alpine 3.25 builds its Mesa with virgl, and Alpymist is built on 3.25 from the
+release after 0.6.4, so there is nothing left to offer. The installer's switch
+and the setting are gone. `alpymist guest` is kept, out of the help, and says
+that there is nothing to turn on, for whoever has it written down.
+
+**The address was not moved with the channels'**, as the last sentence above
+expected. A `v3.25` of that repository would be Alpine's own Mesa again.
+
+**A system that follows it stops when it moves.** `alpymist base upgrade` drops
+the line, and takes the key out of `/etc/apk/keys`. The guest Mesa is versioned
+above 3.24's and below 3.25's, and the move passes `--available` either way, so
+nothing of it stays.
+
+**It goes on for 3.24.** Systems that have not moved still need
+`bisand/alpymist-mesa` to build every night and its site to answer, or their
+`apk upgrade` stops. Nothing changes there, and `alpymist-keys` goes on
+shipping the key, until Alpine's support for 3.24 ends on 2028-06-01.
