@@ -12,8 +12,8 @@
 //! upgrades; here it is the last step, done the way `setup-disk` first did it.
 
 use crate::root;
-use alpymist_core::{Channel, base};
-use alpymist_settings::{Env, Settings, generated};
+use alpymist_core::{Channel, base, guest};
+use alpymist_settings::{Env, generated};
 use std::error::Error;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -26,7 +26,6 @@ const REPOSITORIES: &str = "etc/apk/repositories";
 const BEFORE: &str = "etc/apk/repositories.before-move";
 /// The repositories as they will be, to ask apk about before they are used.
 const AFTER: &str = "etc/apk/repositories.after-move";
-const GUEST: &str = "updates.guest-graphics";
 /// What must be free on `/`, in KiB: every package is downloaded before the
 /// first is replaced, about a gigabyte for the desktop alone.
 const ROOM: u64 = 2 * 1024 * 1024;
@@ -48,7 +47,7 @@ pub fn show(env: &Env) -> Result<()> {
 
 /// Move the system to the next Alpine release, or finish a move begun
 /// earlier. Not root: run again through pkexec.
-pub fn upgrade(settings: &Settings, env: &Env) -> Result<()> {
+pub fn upgrade(env: &Env) -> Result<()> {
     if !env.is_root {
         return root::again(&["base", "upgrade"]);
     }
@@ -93,8 +92,9 @@ pub fn upgrade(settings: &Settings, env: &Env) -> Result<()> {
         )
         .into());
     }
-    // Its line went with the old release; this takes its key away as well.
-    settings.set(env, GUEST, "off", false)?;
+    // Its line went with the old release. Its key goes too: apk would still
+    // trust it for every repository (ADR 0018).
+    std::fs::remove_file(env.system("etc/apk/keys").join(guest::KEY)).ok();
     forget_downloads(env);
     remove(&before)?;
     println!("\nThis system is moved. Restart the computer to finish.");
