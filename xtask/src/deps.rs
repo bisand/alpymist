@@ -89,8 +89,8 @@ const ALLOWED: [(&str, &str); 19] = [
 /// them. What the desktop preview and other platforms lock is not counted;
 /// it is never built for a machine. When it shrinks, bring it down.
 ///
-/// 94 in December 2026, linux-raw-sys and `miniz_oxide` each in two versions.
-const SHIPPED: usize = 94;
+/// 86 in December 2026, linux-raw-sys and `miniz_oxide` each in two versions.
+const SHIPPED: usize = 86;
 
 /// What the packages are built for.
 const TARGETS: [&str; 2] = ["aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl"];
