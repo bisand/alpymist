@@ -107,6 +107,9 @@ stamp() {
 		"aports/$1" crates desktop Cargo.toml Cargo.lock rust-toolchain.toml
 }
 
+# Made first, because abuild uses ~/.config/abuild when neither is there. The
+# image build after this signs with the same key and finds it the same way.
+mkdir -p ~/.abuild
 if [ ! -e ~/.abuild/abuild.conf ]; then
 	abuild-keygen -a -i -n >/dev/null 2>&1
 fi

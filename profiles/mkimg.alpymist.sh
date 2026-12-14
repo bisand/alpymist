@@ -71,12 +71,12 @@ profile_alpymist() {
 	# Mesa is needed for the EGL probe to have anything to answer with. It is
 	# pulled in explicitly rather than as a dependency of alpymist, because
 	# alpymist deliberately works without it.
-	# font-fira-ttf carries Fira Mono, which the splash and installer draw with.
+	# font-fira-mono-ttf is Fira Mono, which the splash and installer draw with.
 	# Without it they fall back to Denise's built-in bitmap and still read
 	# correctly, including Norwegian — just more crudely.
 	apks="$apks alpymist alpymist-install alpymist-install-openrc"
 	apks="$apks alpymist-splash alpymist-splash-openrc"
-	apks="$apks mesa-egl mesa-gles mesa-dri-gallium font-fira-ttf"
+	apks="$apks mesa-egl mesa-gles mesa-dri-gallium font-fira-mono-ttf"
 	# What the installer runs, on the image rather than fetched, so installing
 	# works with no network: partitioning, LUKS, filesystems and the bootloader
 	# setup-disk installs into the new system.

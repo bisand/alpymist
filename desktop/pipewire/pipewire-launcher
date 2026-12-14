@@ -1,0 +1,28 @@
+#!/bin/sh
+# Alpymist: start this session's sound: PipeWire, WirePlumber and the
+# PulseAudio socket programs play through.
+#
+# Alpine's pipewire had a launcher at this path until 3.25, which starts sound
+# through OpenRC's services for a user instead, and those want a session bus of
+# their own beside the desktop's. Every account's hyprland.conf names this
+# path, and the bar ends without sound, so it is ours now.
+
+# Started already, as a service this account turned on.
+rc-service --user pipewire status >/dev/null 2>&1 && exit 0
+
+# What a session before this one left behind holds the sockets. pkill finds
+# nothing once they are gone.
+while pkill -u "$(id -u)" -x 'pipewire-pulse|wireplumber|pipewire'; do
+	sleep 0.1
+done
+rm -f "$XDG_RUNTIME_DIR/pipewire-0"
+
+/usr/bin/pipewire &
+# The other two end at once when there is no PipeWire to talk to.
+tries=50
+until [ -S "$XDG_RUNTIME_DIR/pipewire-0" ] || [ "$tries" -eq 0 ]; do
+	tries=$((tries - 1))
+	sleep 0.1
+done
+/usr/bin/wireplumber &
+exec /usr/bin/pipewire-pulse

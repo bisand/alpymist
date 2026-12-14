@@ -71,7 +71,7 @@ alpymist-splash-openrc
 mesa-egl
 mesa-gles
 mesa-dri-gallium
-font-fira-ttf
+font-fira-mono-ttf
 dbus
 dbus-openrc
 iwd

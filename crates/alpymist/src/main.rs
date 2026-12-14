@@ -13,7 +13,6 @@ mod clipboard;
 mod complete;
 mod displays;
 mod firmware;
-mod guest;
 mod hardware;
 mod keys;
 mod launch;
@@ -105,15 +104,12 @@ enum Command {
         #[command(subcommand)]
         action: Option<BaseAction>,
     },
-    /// Show or change whether this system, in a virtual machine, takes Mesa
-    /// from the guest repository: Alpine's with the driver for the host's
-    /// graphics card. Changing it asks for a password and upgrades.
+    /// What turned on guest graphics before Alpine 3.25, whose own Mesa has
+    /// the driver. Says so, and changes nothing.
+    #[command(hide = true)]
     Guest {
-        /// on or off. Without it, print which.
+        /// on or off, as it was.
         state: Option<Switch>,
-        /// Only switch; leave the upgrade for later.
-        #[arg(long)]
-        no_upgrade: bool,
     },
     /// Inspect the machine and report how well it can run Hyprland, and why.
     Probe {
@@ -358,14 +354,13 @@ fn run(cli: &Cli) -> Result<(), Box<dyn std::error::Error>> {
         Command::Base {
             action: Some(BaseAction::Upgrade),
         } => base::upgrade(&env),
-        Command::Guest {
-            state: None,
-            no_upgrade: _,
-        } => guest::show(&all, &env),
-        Command::Guest {
-            state: Some(state),
-            no_upgrade,
-        } => guest::switch(&all, &env, *state == Switch::On, !no_upgrade),
+        Command::Guest { state: _ } => {
+            println!(
+                "Nothing to turn on or off: from 3.25, Alpine's own graphics drivers draw with \
+                 the host's graphics card in a virtual machine."
+            );
+            Ok(())
+        }
         Command::Probe { format } => Ok(probe(*format)?),
         Command::Session { desktop, args } => session(&all, &env, *desktop, args),
         Command::Wallpaper => Ok(alpymist_settings::wallpaper::show(&env)?),

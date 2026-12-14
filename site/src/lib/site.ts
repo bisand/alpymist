@@ -2,7 +2,7 @@ export const REPO = 'https://github.com/bisand/alpymist';
 export const RELEASES = `${REPO}/releases/latest`;
 export const PKGS = 'https://pkgs.alpymist.org';
 export const DEV_PKGS = 'https://dev.pkgs.alpymist.org';
-export const ALPINE_VERSION = 'v3.24';
+export const ALPINE_VERSION = 'v3.25';
 export const KEY_NAME = 'alpymist-2026.rsa';
 
 export const nav = [
@@ -89,12 +89,6 @@ export const features = [
 		body: 'Limits and spend for the AI tools you pay for. Providers are packages, keys live in the keyring, and nothing is on until you add one.',
 		manual: '/manual/ai/',
 		adr: '0017-ai-usage'
-	},
-	{
-		title: 'Graphics in a virtual machine',
-		body: 'In a virtio-gpu guest the installer offers a Mesa with the virgl driver, so Hyprland draws on the host\'s graphics card and not the processor.',
-		manual: '/manual/updates-and-channels/#graphics-in-a-virtual-machine',
-		adr: '0018-guest-graphics'
 	}
 ];
 

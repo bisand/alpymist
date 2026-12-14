@@ -9,7 +9,7 @@
 //!
 //! Set `ALPYMIST_FONT` to a Fira Mono TTF to preview with the real typeface;
 //! without it the built-in bitmap is used, which is also what a machine missing
-//! `font-fira-ttf` would show. `ALPYMIST_PICTURE` likewise, for the picture
+//! `font-fira-mono-ttf` would show. `ALPYMIST_PICTURE` likewise, for the picture
 //! behind the panel.
 
 use alpymist_core::hyprland::{Check, Verdict};

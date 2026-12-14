@@ -14,15 +14,9 @@ processor. Check what it is drawing with:
 alpymist probe
 ```
 
-If `gles` names `llvmpipe`, turn on guest graphics and restart:
-
-```sh
-doas alpymist guest on
-```
-
-The virtual machine must also offer 3D acceleration: in UTM or QEMU, a
-virtio-gpu display with GL enabled. See
-[Updates and channels](21-updates-and-channels.md).
+If `gles` names `llvmpipe`, the virtual machine does not offer 3D
+acceleration: in UTM or QEMU, choose a virtio-gpu display with GL enabled, and
+start it again.
 
 ## Logging in goes straight back to the login screen
 

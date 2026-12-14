@@ -46,12 +46,6 @@
 				until you confirm on the last screen. The <code>root</code> account is locked, and
 				administration is through <code>doas</code> with your password.
 			</p>
-			<p>
-				In a virtual machine with a virtio-gpu display, the installer offers to draw with the
-				host's graphics card. That takes a Mesa from a second repository, which is
-				<a href="/docs/adr/0018-guest-graphics/">its own decision</a> and can be declined.
-			</p>
-
 			<h3>Or build it yourself</h3>
 			<p>
 				<code>make iso</code> builds the same image in an Alpine container, and

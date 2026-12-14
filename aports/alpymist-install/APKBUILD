@@ -7,7 +7,7 @@ pkgdesc="Alpymist graphical installer, drawn straight to DRM/KMS"
 url="https://github.com/bisand/alpymist"
 arch="all"
 license="MIT OR Apache-2.0"
-# font-fira-ttf is a runtime suggestion rather than a dependency: without it the
+# font-fira-mono-ttf is a runtime suggestion rather than a dependency: without it the
 # installer falls back to Denise's built-in bitmap, which still reads correctly
 # in Norwegian. It is in the image regardless, via the mkimage profile.
 # The picture is the splash's, shown behind the installer too so the boot

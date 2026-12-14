@@ -116,13 +116,9 @@ can read it. For a laptop, turn it on.
 
 ### In a virtual machine
 
-On a machine whose display is virtio-gpu, the Desktop step has one more
-switch: *Draw with the host's graphics card in this virtual machine*. Left
-on, the installed system takes its graphics driver from a second package
-repository, and Hyprland draws on the host's graphics card rather than on the
-processor, which is the difference between a smooth desktop and a slow one.
-See [Updates and channels](21-updates-and-channels.md) for what that
-repository is and how to turn it off.
+Hyprland draws on the host's graphics card where the virtual machine offers
+3D acceleration: in UTM or QEMU, a virtio-gpu display with GL enabled. Without
+it, the processor draws every frame, and the desktop is slow.
 
 ### What the probe says
 
@@ -138,12 +134,13 @@ system.
 
 ## On an existing Alpine system
 
-Alpymist is built against Alpine 3.24, and the repository serves only that
-release. Trust the key, add the repository, and install:
+Alpymist is built on one release of Alpine at a time, the one in the address
+below, and the packages there are for that release only. `cat
+/etc/alpine-release` says which one a system is on. Trust the key, add the repository, and install:
 
 ```sh
 doas wget -O /etc/apk/keys/alpymist-2026.rsa.pub https://pkgs.alpymist.org/alpymist-2026.rsa.pub
-echo https://pkgs.alpymist.org/v3.24/alpymist | doas tee -a /etc/apk/repositories
+echo https://pkgs.alpymist.org/v3.25/alpymist | doas tee -a /etc/apk/repositories
 doas apk update
 doas apk add alpymist
 alpymist probe
