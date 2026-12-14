@@ -27,15 +27,14 @@
 
 use crate::error::{Context, Result, bail, ensure};
 use alpymist_core::Channel;
+use alpymist_core::base::BASE;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// The Alpine release the repository serves; the installer's must match.
-const ALPINE_VERSION: &str = "v3.24";
-/// The repository's name under that release, as in `/etc/apk/repositories`.
-const REPOSITORY: &str = "alpymist";
+/// The repository's name under an Alpine release.
+const REPOSITORY: &str = Channel::REPOSITORY;
 /// Every architecture the Release workflow builds, by artifact suffix.
 const ARCHES: [&str; 2] = ["x86_64", "aarch64"];
 
@@ -72,21 +71,6 @@ impl Target {
                 workflows: &["Dev"],
             },
         }
-    }
-
-    /// The address the site is served from, out of the channel's repository
-    /// line, which is `https://<domain>/<release>/<repository>`.
-    fn domain(&self) -> &'static str {
-        self.channel
-            .repository()
-            .strip_prefix("https://")
-            .and_then(|rest| rest.strip_suffix(&format!("/{ALPINE_VERSION}/{REPOSITORY}")))
-            .unwrap_or_else(|| {
-                panic!(
-                    "{} is not https://<domain>/{ALPINE_VERSION}/{REPOSITORY}",
-                    self.channel.repository()
-                )
-            })
     }
 }
 
@@ -221,12 +205,12 @@ pub fn publish(channel: Channel, packages: &Packages, key: &Path, push: bool) ->
     }
     println!("pushed; waiting for GitHub Pages to serve it");
     if wait_until_served(&target, &site) {
-        println!("https://{}/ serves the new index", target.domain());
+        println!("https://{}/ serves the new index", target.channel.domain());
     } else {
         // Published all the same: Pages is only being slow about it.
         println!(
             "https://{}/ is not serving the new index yet; it will within a few minutes",
-            target.domain()
+            target.channel.domain()
         );
     }
     Ok(())
@@ -256,13 +240,13 @@ fn wait_until_served(target: &Target, site: &Path) -> bool {
     let mut attempt = 0u32;
     loop {
         let all = ARCHES.iter().all(|arch| {
-            let index = format!("{ALPINE_VERSION}/{REPOSITORY}/{arch}/APKINDEX.tar.gz");
+            let index = format!("{BASE}/{REPOSITORY}/{arch}/APKINDEX.tar.gz");
             let Ok(pushed) = std::fs::read(site.join(&index)) else {
                 return false;
             };
             let url = format!(
                 "https://{}/{index}?published={nonce}-{attempt}",
-                target.domain()
+                target.channel.domain()
             );
             Command::new("curl")
                 .args(["--silent", "--fail", "--max-time", "20", &url])
@@ -289,8 +273,8 @@ fn wait_until_served(target: &Target, site: &Path) -> bool {
 /// The flip side: a change ships only with a new pkgver or pkgrel.
 fn stage(target: &Target, what: &str, downloads: &Path, old: &Path, site: &Path) -> Result<()> {
     for arch in ARCHES {
-        let dir = site.join(ALPINE_VERSION).join(REPOSITORY).join(arch);
-        let published = old.join(ALPINE_VERSION).join(REPOSITORY).join(arch);
+        let dir = site.join(BASE).join(REPOSITORY).join(arch);
+        let published = old.join(BASE).join(REPOSITORY).join(arch);
         std::fs::create_dir_all(&dir)?;
         let from = downloads.join(format!("packages-{arch}"));
         let (mut new, mut kept) = (Vec::new(), 0);
@@ -331,7 +315,7 @@ fn stage(target: &Target, what: &str, downloads: &Path, old: &Path, site: &Path)
         site.join(format!("{}.pub", target.key_name)),
     )
     .context("copying the public key")?;
-    std::fs::write(site.join("CNAME"), format!("{}\n", target.domain()))?;
+    std::fs::write(site.join("CNAME"), format!("{}\n", target.channel.domain()))?;
     // Jekyll would otherwise process the site, slowly, for nothing.
     std::fs::write(site.join(".nojekyll"), "")?;
     std::fs::write(site.join("index.html"), landing_page(target))?;
@@ -353,7 +337,7 @@ fn sign(
     run_tool(
         Command::new("docker")
             .args(["run", "--rm", "--user", "root"])
-            .args(["--env", &format!("VERSION={ALPINE_VERSION}")])
+            .args(["--env", &format!("VERSION={BASE}")])
             .args(["--env", &format!("REPO={REPOSITORY}")])
             .args(["--env", &format!("KEY={}", target.key_name)])
             .arg("-v")
@@ -547,8 +531,8 @@ fn landing_page(target: &Target) -> String {
                 "doas wget -O /etc/apk/keys/{key}.pub https://{domain}/{key}.pub\n\
                  echo {repo} | doas tee -a /etc/apk/repositories\n\
                  doas apk update</pre>\n",
-                domain = target.domain(),
-                repo = target.channel.repository(),
+                domain = target.channel.domain(),
+                repo = target.channel.repository(BASE),
             );
             page.push_str(
                 "<p>Only the index is signed, by hand, with a key CI never sees; it pins every \
@@ -595,9 +579,7 @@ mod tests {
     use alpymist_core::Channel;
 
     #[test]
-    fn each_channel_is_served_where_systems_look() {
-        assert_eq!(Target::of(Channel::Stable).domain(), "pkgs.alpymist.org");
-        assert_eq!(Target::of(Channel::Dev).domain(), "dev.pkgs.alpymist.org");
+    fn each_channel_has_its_public_key_here() {
         for channel in Channel::ALL {
             let target = Target::of(channel);
             assert!(std::path::Path::new("..").join(target.public_key).is_file());

@@ -33,7 +33,7 @@ pub fn switch(settings: &Settings, env: &Env, to: Channel, upgrade: bool) -> Res
     }
     let from = settings.get(env, ID).ok();
     settings.set(env, ID, to.name(), false)?;
-    println!("following {to}: {}", to.repository());
+    println!("following {to}, from {}", to.domain());
 
     let leaving_dev = to == Channel::Stable && from != Some(Value::Text("stable".into()));
     if !upgrade {

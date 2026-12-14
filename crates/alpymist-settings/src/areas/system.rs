@@ -466,7 +466,7 @@ fn without_finger(service: &str) -> Option<String> {
 /// Open a terminal for `program`, and leave it: it asks, and it says whether
 /// it worked, before the window goes. The terminal is the one chosen in
 /// Settings › Default applications.
-fn in_terminal(program: &str) -> Result<(), String> {
+pub(super) fn in_terminal(program: &str) -> Result<(), String> {
     let command = [
         "sh".to_owned(),
         "-c".to_owned(),

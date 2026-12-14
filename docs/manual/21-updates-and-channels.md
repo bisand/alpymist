@@ -51,6 +51,32 @@ Going back to stable downgrades the Alpymist packages to the last release,
 since dev's are newer. The dev channel's key is trusted only on systems that
 chose dev, and is removed again on the way back.
 
+## Moving to the next Alpine release
+
+Alpymist is built on a release of Alpine Linux, and updates stay within it.
+When a version of Alpymist comes out on the next Alpine release, its notes say
+so, and a system moves to it when you ask:
+
+```sh
+alpymist base                # the Alpine release this system is on
+doas alpymist base upgrade   # move to the next one
+```
+
+Settings › Updates › Next Alpine release opens the same in a terminal. It
+checks that every repository the system follows has packages for the new
+release, says how many packages it replaces and which it removes, and asks.
+Until you answer yes nothing is changed, and it never runs by itself.
+
+It downloads everything before it replaces anything, which takes about 2 GB of
+free space, upgrades every package, and installs the boot loader again, which
+a plain `apk upgrade --available` does not. If it is interrupted, run it again
+before restarting and it goes on from there. Restart when it says it is done.
+
+There is no way back to the older release, so have a copy of your files
+elsewhere first. A repository you added yourself has to have packages for the
+new release too; put a `#` before its line in `/etc/apk/repositories` if it
+does not.
+
 ## Graphics in a virtual machine
 
 Alpine's graphics drivers lack the one that lets a virtual machine draw

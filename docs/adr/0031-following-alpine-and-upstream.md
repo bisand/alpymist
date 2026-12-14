@@ -154,3 +154,36 @@ clippy lint that is new and fires leaves the pull request red for a person.
 Moving the Alpine branch no longer moves Rust, so that line has left its
 checklist. The app needs no new permission: the workflows name no version,
 and changing one of them is something it may not do.
+
+## Addendum, 2026-12-14: how a system is moved
+
+Alpine 3.25.0 came out on 2026-12-03, and the move to it settles what was left
+open above.
+
+- **On 3.25.0, without waiting for 3.25.1.** Alpine supports a branch's
+  `community` only until the next stable release, and Hyprland and LibreWolf
+  are in it. From that day v3.24's `community` is past its support, though
+  `main` has until 2028-06-01, and no 3.25.1 is announced.
+- **The command is `alpymist base upgrade`**, and Settings › Updates › Next
+  Alpine release opens it in a terminal. It goes to the next minor release and
+  names none: what says that Alpymist is out for it is our repository
+  answering at the new address. So a release of ours need not know the one
+  after it.
+- **It checks, then asks, then does not go back.** Before it asks, apk has read
+  every repository at its new address and found a way there. The old
+  `/etc/apk/repositories` is kept beside it until the end, and its being there
+  is how an interrupted move is found and finished. An upgrade that fails
+  before it has changed a package puts the old file back.
+- **It installs GRUB again.** A branch can bring a newer GRUB, as 3.25 brings
+  2.16 after 2.14. The package replaces the modules and leaves what
+  `grub-install` put in `/boot`, and warns that the two together may not
+  start. The command repeats what `setup-disk` did: `grub-install` for each
+  firmware it finds installed, then the copy at `EFI/boot` that firmware
+  starts. Alpine's `/etc/grub-autoinstall` is not used for this: it runs as
+  `grub` is upgraded, before `grub-efi` or `grub-bios` has brought the modules
+  (seen with apk 3.0.12).
+- **It has to come from the old branch.** A system on v3.24 is only offered
+  what v3.24's repository has. So the command is in a release of ours on
+  v3.24, and the release on v3.25 is the one after it.
+- **The code has one constant**, `BASE` in `alpymist-core`. What is not Rust
+  names the release too, and a test there fails when one of them differs.

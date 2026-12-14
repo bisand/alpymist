@@ -4,6 +4,7 @@
 //! `/etc/apk/repositories`, and, for dev, the key that line is signed with.
 //! Upgrading is `apk upgrade`, whichever channel it is (ADR 0006).
 
+use crate::base;
 use std::fmt;
 use std::str::FromStr;
 
@@ -29,14 +30,24 @@ impl Channel {
         }
     }
 
-    /// The line `/etc/apk/repositories` has for it.
+    /// Where it is served from.
     #[must_use]
-    pub const fn repository(self) -> &'static str {
+    pub const fn domain(self) -> &'static str {
         match self {
-            Self::Stable => "https://pkgs.alpymist.org/v3.24/alpymist",
-            Self::Dev => "https://dev.pkgs.alpymist.org/v3.24/alpymist",
+            Self::Stable => "pkgs.alpymist.org",
+            Self::Dev => "dev.pkgs.alpymist.org",
         }
     }
+
+    /// The line `/etc/apk/repositories` has for it, on the Alpine release
+    /// `base`.
+    #[must_use]
+    pub fn repository(self, base: &str) -> String {
+        format!("https://{}/{base}/{}", self.domain(), Self::REPOSITORY)
+    }
+
+    /// The repository's name under an Alpine release, on either channel.
+    pub const REPOSITORY: &'static str = "alpymist";
 
     /// The public key its index is signed with, when that key is not trusted
     /// on every system. Only dev's: `alpymist-keys` installs it to
@@ -58,15 +69,23 @@ impl Channel {
     /// is not commented out. `None` when there is none.
     #[must_use]
     pub fn of_repositories(text: &str) -> Option<Self> {
-        text.lines().find_map(Self::of_line)
+        text.lines().find_map(Self::of_line).map(|(c, _)| c)
     }
 
     /// `text` following `self`: the first Alpymist line replaced by this
     /// channel's, keeping any `@tag`, and any other Alpymist lines dropped.
-    /// Appended when there was none. Everything else is left as it was.
+    /// Appended when there was none. The Alpine release stays the one the file
+    /// is for. Everything else is left as it was.
     #[must_use]
     pub fn rewrite_repositories(self, text: &str) -> String {
-        let mut out = String::with_capacity(text.len() + self.repository().len());
+        let base = text
+            .lines()
+            .find_map(Self::of_line)
+            .map(|(_, base)| base)
+            .or_else(|| base::of_repositories(text))
+            .unwrap_or(base::BASE);
+        let repository = self.repository(base);
+        let mut out = String::with_capacity(text.len() + repository.len());
         let mut written = false;
         for line in text.lines() {
             if Self::of_line(line).is_some() {
@@ -79,7 +98,7 @@ impl Channel {
                         out.push_str(tag);
                         out.push(' ');
                     }
-                    out.push_str(self.repository());
+                    out.push_str(&repository);
                     out.push('\n');
                     written = true;
                 }
@@ -89,22 +108,20 @@ impl Channel {
             out.push('\n');
         }
         if !written {
-            out.push_str(self.repository());
+            out.push_str(&repository);
             out.push('\n');
         }
         out
     }
 
-    /// The channel one line of a repositories file names, if it is an
-    /// Alpymist repository and not commented out.
-    fn of_line(line: &str) -> Option<Self> {
-        let mut words = line.split_whitespace();
-        let mut url = words.next()?;
-        if url.starts_with('@') {
-            url = words.next()?;
-        }
-        let url = url.trim_end_matches('/');
-        Self::ALL.into_iter().find(|c| c.repository() == url)
+    /// The channel one line of a repositories file names and the Alpine
+    /// release it is for, if it is an Alpymist repository and not commented
+    /// out.
+    fn of_line(line: &str) -> Option<(Self, &str)> {
+        let mut parts = base::address(line)?.strip_prefix("https://")?.split('/');
+        let (domain, base, name) = (parts.next()?, parts.next()?, parts.next()?);
+        let channel = Self::ALL.into_iter().find(|c| c.domain() == domain)?;
+        (name == Self::REPOSITORY && parts.next().is_none()).then_some((channel, base))
     }
 }
 
@@ -169,6 +186,23 @@ mod tests {
         assert_eq!(
             Channel::Dev.rewrite_repositories(text),
             "@a https://dev.pkgs.alpymist.org/v3.24/alpymist\nx\n"
+        );
+    }
+
+    /// A system between releases keeps the one its file says, whichever this
+    /// program was built for.
+    #[test]
+    fn switching_keeps_the_alpine_release() {
+        let moved = INSTALLED.replace("v3.24", "v3.99");
+        assert_eq!(Channel::of_repositories(&moved), Some(Channel::Stable));
+        assert_eq!(
+            Channel::Dev.rewrite_repositories(&moved),
+            moved.replace("://pkgs.", "://dev.pkgs.")
+        );
+        let without = "https://dl-cdn.alpinelinux.org/alpine/v3.99/main\n";
+        assert_eq!(
+            Channel::Stable.rewrite_repositories(without),
+            format!("{without}https://pkgs.alpymist.org/v3.99/alpymist\n")
         );
     }
 

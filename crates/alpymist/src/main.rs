@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 mod autostart;
+mod base;
 mod broadcom;
 mod channel;
 mod clipboard;
@@ -98,6 +99,11 @@ enum Command {
         /// Only switch; leave the upgrade for later.
         #[arg(long)]
         no_upgrade: bool,
+    },
+    /// Show the Alpine release this system is on, or move it to the next one.
+    Base {
+        #[command(subcommand)]
+        action: Option<BaseAction>,
     },
     /// Show or change whether this system, in a virtual machine, takes Mesa
     /// from the guest repository: Alpine's with the driver for the host's
@@ -207,6 +213,15 @@ enum Command {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         words: Vec<String>,
     },
+}
+
+#[derive(Subcommand)]
+enum BaseAction {
+    /// Move to the next Alpine release, once Alpymist is out for it: check
+    /// that it can be done, say what it replaces, ask, then upgrade
+    /// everything and the boot loader. Asks for a password. There is no way
+    /// back to the older release.
+    Upgrade,
 }
 
 #[derive(Subcommand)]
@@ -339,6 +354,10 @@ fn run(cli: &Cli) -> Result<(), Box<dyn std::error::Error>> {
             channel: Some(to),
             no_upgrade,
         } => channel::switch(&all, &env, *to, !no_upgrade),
+        Command::Base { action: None } => base::show(&env),
+        Command::Base {
+            action: Some(BaseAction::Upgrade),
+        } => base::upgrade(&all, &env),
         Command::Guest {
             state: None,
             no_upgrade: _,

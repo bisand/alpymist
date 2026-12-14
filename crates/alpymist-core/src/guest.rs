@@ -54,22 +54,13 @@ pub fn rewrite_repositories(text: &str, on: bool) -> String {
 
 /// Whether one line of a repositories file names it, and is not commented out.
 fn is_line(line: &str) -> bool {
-    let mut words = line.split_whitespace();
-    let Some(mut url) = words.next() else {
-        return false;
-    };
-    if url.starts_with('@') {
-        let Some(next) = words.next() else {
-            return false;
-        };
-        url = next;
-    }
-    url.trim_end_matches('/') == REPOSITORY
+    crate::base::address(line) == Some(REPOSITORY)
 }
 
 #[cfg(test)]
 mod tests {
     use super::{KEY, REPOSITORY, follows, offered, rewrite_repositories};
+    use crate::base::BASE;
     use crate::capabilities::{Capabilities, GpuDevice, Virtualisation};
     use crate::{Channel, guest};
 
@@ -156,15 +147,14 @@ mod tests {
         assert!(
             Channel::ALL
                 .into_iter()
-                .all(|c| c.repository() != REPOSITORY)
+                .all(|c| c.repository(BASE) != REPOSITORY)
         );
     }
 
     /// The repository is for the Alpine release the channels are for.
     #[test]
     fn it_is_for_the_same_alpine_release_as_the_channels() {
-        assert!(REPOSITORY.contains("/v3.24/"));
-        assert!(Channel::Stable.repository().contains("/v3.24/"));
+        assert!(REPOSITORY.contains(&format!("/{BASE}/")));
     }
 
     /// `alpymist guest on` copies the key from where the package puts it,
