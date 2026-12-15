@@ -201,7 +201,7 @@ fn packaged(root: &str) -> Result<Vec<String>, String> {
 
     let mut add = vec!["add", "--no-progress"];
     add.extend(available.iter().map(String::as_str));
-    let added = apk(&add).map_err(|e| format!("could not run apk: {e}"))?;
+    let added = keeping_world(root, || apk(&add)).map_err(|e| format!("could not run apk: {e}"))?;
     report.extend(
         String::from_utf8_lossy(&added.stdout)
             .lines()
@@ -216,6 +216,27 @@ fn packaged(root: &str) -> Result<Vec<String>, String> {
     }
 }
 
+/// Run `add`, an `apk add` into `root`, and put the system's list of wanted
+/// packages back as it was if it fails.
+///
+/// A failed add still leaves its packages on that list. The installer's
+/// next `apk add` then fails on them, and so the desktop was not installed
+/// because one firmware file could not be written.
+fn keeping_world(
+    root: &str,
+    add: impl FnOnce() -> std::io::Result<std::process::Output>,
+) -> std::io::Result<std::process::Output> {
+    let world = Path::new(root).join("etc/apk/world");
+    let before = std::fs::read(&world);
+    let added = add()?;
+    if !added.status.success()
+        && let Ok(before) = before
+    {
+        std::fs::write(&world, before)?;
+    }
+    Ok(added)
+}
+
 /// Whether `path` could be a root to install firmware into.
 #[must_use]
 pub fn is_root(path: &str) -> bool {
@@ -224,7 +245,7 @@ pub fn is_root(path: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{carried, media, packages, repositories};
+    use super::{carried, keeping_world, media, packages, repositories};
     use std::path::PathBuf;
 
     #[test]
@@ -273,5 +294,29 @@ mod tests {
     fn repositories_ignore_comments_and_blank_lines() {
         let file = "/media/cdrom/apks\n#/media/usb/apks\n\n  https://x/main  # online\n";
         assert_eq!(repositories(file), ["/media/cdrom/apks", "https://x/main"]);
+    }
+
+    #[test]
+    fn a_failed_add_leaves_the_wanted_packages_as_they_were() {
+        let root = std::env::temp_dir().join(format!("alpymist-world-{}", std::process::id()));
+        let world = root.join("etc/apk/world");
+        std::fs::create_dir_all(world.parent().unwrap()).unwrap();
+        let r = root.to_str().unwrap();
+        let add = |ok: bool| {
+            std::fs::write(&world, "alpine-base\nlinux-firmware-other\n").unwrap();
+            std::process::Command::new(if ok { "true" } else { "false" }).output()
+        };
+
+        std::fs::write(&world, "alpine-base\n").unwrap();
+        assert!(!keeping_world(r, || add(false)).unwrap().status.success());
+        assert_eq!(std::fs::read_to_string(&world).unwrap(), "alpine-base\n");
+
+        assert!(keeping_world(r, || add(true)).unwrap().status.success());
+        assert!(
+            std::fs::read_to_string(&world)
+                .unwrap()
+                .contains("linux-firmware-other")
+        );
+        std::fs::remove_dir_all(&root).ok();
     }
 }
