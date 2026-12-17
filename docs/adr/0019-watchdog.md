@@ -87,3 +87,18 @@ is sitting at. It is not where everything that runs for a long time goes:
 - `sock_diag` is read-only and needs no privilege for the account's own
   sockets, but it is one more thing the kernel must provide; where it does
   not, the bar watch does nothing, and says nothing.
+
+## Addendum, 2026-12-17 — a third watch: updates
+
+Nothing installs updates by itself (ADR 0011), so a fix that reaches stable
+does nothing for a machine whose owner does not know it is there. *updates*
+asks `apk --no-cache list --upgradable` two minutes after login and every six
+hours after, as the account: `--no-cache` fetches the indexes into memory,
+since apk's own cache is root's and only as new as the last `apk update`. A
+set of updates with something not told of before puts up a notice through
+`org.freedesktop.Notifications`; the same set is not told of twice. A look
+where a repository could not be reached is tried again in half an hour.
+
+It acts on what it has seen and installs nothing, which is what keeps it a
+watch. What it costs is a fetch of each repository's index every six hours,
+to hosts the system already fetches from.

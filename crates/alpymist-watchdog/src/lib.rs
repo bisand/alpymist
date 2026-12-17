@@ -14,9 +14,11 @@
 //! well has seen Hyprland go, and the watchdog ends with it.
 //!
 //! - [`bar`]: keeping the bar listening to Hyprland.
+//! - [`updates`]: saying when updates are waiting.
 //! - the screens are `alpymist_displays::watch`.
 
 pub mod bar;
+pub mod updates;
 
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -43,6 +45,11 @@ pub const WATCHES: &[Watch] = &[
         name: "bar",
         about: "Starts the bar again when Hyprland has stopped telling it of workspaces.",
         run: bar::run,
+    },
+    Watch {
+        name: "updates",
+        about: "Says when updates are waiting to be installed.",
+        run: updates::run,
     },
 ];
 
