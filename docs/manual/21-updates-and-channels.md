@@ -18,7 +18,9 @@ doas apk upgrade -U
 flatpak update --user
 ```
 
-Nothing updates by itself. Restart after an update that brings a new kernel.
+Nothing updates by itself. Every six hours the desktop asks the repositories
+what has updates, and a notice says so when there are new ones; installing
+them stays yours. Restart after an update that brings a new kernel.
 
 ## Which version is this
 
