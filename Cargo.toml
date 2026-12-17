@@ -15,6 +15,7 @@ members = [
     "crates/alpymist-install",
     "crates/alpymist-lock",
     "crates/alpymist-menu",
+    "crates/alpymist-monitor",
     "crates/alpymist-overview",
     "crates/alpymist-solitaire",
     "crates/alpymist-solitaire-console",

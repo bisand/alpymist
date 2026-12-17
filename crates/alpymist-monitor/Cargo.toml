@@ -1,0 +1,50 @@
+[package]
+name = "alpymist-monitor"
+description = "Alpymist's processor, memory and network in the bar, each opening a popup under it drawn with DeniseUI."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["popup"]
+# The popups and their drawing. Without it the crate is what /proc and /sys
+# say, the bar's lines and the configuration, with no Wayland or fonts.
+popup = [
+    "dep:alpymist-widget",
+    "dep:denise",
+    "dep:denise-render",
+    "dep:denise-text",
+]
+
+[[bin]]
+name = "alpymist-monitor"
+path = "src/main.rs"
+required-features = ["popup"]
+
+[[example]]
+name = "snapshot"
+required-features = ["popup"]
+
+[dependencies]
+# The popups are widgets: their host, the one-click toggle, the controls,
+# and the bar's line.
+alpymist-widget = { workspace = true, optional = true }
+denise = { workspace = true, optional = true }
+denise-render = { workspace = true, optional = true }
+denise-text = { workspace = true, optional = true }
+# Addresses are asked of the kernel over netlink, as the Wi-Fi popup asks.
+alpymist-wifi = { workspace = true }
+serde = { workspace = true }
+toml = { workspace = true }
+
+# A process's memory is counted in pages, whose size is the kernel's.
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { workspace = true, features = ["param"] }
+
+[dev-dependencies]
+png = { workspace = true }
+
+[lints]
+workspace = true

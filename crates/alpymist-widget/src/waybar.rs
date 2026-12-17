@@ -144,6 +144,14 @@ mod tests {
             }
             assert_eq!(bar["custom/battery"]["exec"], "alpymist-power --waybar");
             assert_eq!(bar["custom/wifi"]["exec"], "alpymist-wifi --waybar");
+            assert_eq!(
+                bar["custom/system"]["exec"],
+                "alpymist-monitor system --waybar"
+            );
+            assert_eq!(
+                bar["custom/network"]["exec"],
+                "alpymist-monitor network --waybar"
+            );
             assert_eq!(bar["custom/alpymist"]["on-click"], launcher);
             let click = bar["custom/session"]["on-click"]
                 .as_str()

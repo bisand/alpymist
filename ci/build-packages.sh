@@ -155,7 +155,7 @@ else
 	# what that says; abuild adds to these.
 	export RUSTFLAGS="-C target-feature=-crt-static"
 	workspace
-	for pkg in alpymist-keys alpymist alpymist-menu alpymist-overview alpymist-about alpymist-wifi alpymist-auth alpymist-splash alpymist-install alpymist-lock alpymist-power alpymist-thunderbolt alpymist-settings alpymist-screensaver alpymist-saver-mountains alpymist-saver-starfield alpymist-solitaire alpymist-store alpymist-greeter alpymist-fingerprint alpymist-ai-usage squint validity-fprintd cliamp alpymist-desktop; do
+	for pkg in alpymist-keys alpymist alpymist-menu alpymist-overview alpymist-about alpymist-wifi alpymist-auth alpymist-splash alpymist-install alpymist-lock alpymist-power alpymist-monitor alpymist-thunderbolt alpymist-settings alpymist-screensaver alpymist-saver-mountains alpymist-saver-starfield alpymist-solitaire alpymist-store alpymist-greeter alpymist-fingerprint alpymist-ai-usage squint validity-fprintd cliamp alpymist-desktop; do
 		mkdir -p ~/ap/"$pkg"
 		cp -r /src/aports/"$pkg"/. ~/ap/"$pkg"/
 		if [[ "$INDEPENDENT" != *" $pkg "* ]]; then

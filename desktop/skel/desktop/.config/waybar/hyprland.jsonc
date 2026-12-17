@@ -11,7 +11,8 @@
 // Alpymist's whole list):
 //
 //   "modules-right": ["group/tray-drawer", "bluetooth", "custom/wifi",
-//                     "network", "pulseaudio", "custom/battery", "custom/session"],
+//                     "custom/network", "pulseaudio", "custom/battery",
+//                     "custom/session"],
 //
 // Save, then restart the bar: Toggle › Top bar in the menu, twice.
 {

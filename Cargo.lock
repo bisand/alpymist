@@ -219,6 +219,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "alpymist-monitor"
+version = "0.7.1"
+dependencies = [
+ "alpymist-widget",
+ "alpymist-wifi",
+ "denise",
+ "denise-render",
+ "denise-text",
+ "png",
+ "rustix 1.1.6",
+ "serde",
+ "toml",
+]
+
+[[package]]
 name = "alpymist-overview"
 version = "0.7.1"
 dependencies = [

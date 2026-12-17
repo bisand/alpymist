@@ -51,6 +51,7 @@ A new account gets them from `/etc/skel`.
 |---|---|
 | `~/.config/alpymist/settings.toml` | Your account's settings |
 | `~/.config/alpymist/power.toml` | What the lid and the power button do, and what the bar shows of the battery |
+| `~/.config/alpymist/monitor.toml` | What the bar shows beside the processor, memory and network icons |
 | `~/.config/alpymist/wallpaper.toml` | The wallpaper |
 | `~/.config/alpymist/screensaver.toml` | The screensaver and the idle timings |
 | `~/.config/alpymist/clipboard.toml` | The clipboard history's settings |

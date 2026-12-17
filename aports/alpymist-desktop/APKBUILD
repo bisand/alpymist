@@ -48,11 +48,12 @@ license="MIT OR Apache-2.0"
 # Bluetooth turns it on (ADR 0011).
 # Beside those, the desktop itself: Hyprland; alpymist-menu, the launcher and
 # system menu hyprland.conf binds; foot, the terminal; squint, the editor, as
-# $VISUAL and for text files. alpymist-wifi and alpymist-power are the bar's
-# Wi-Fi and battery icons and popups, and alpymist-power what the lid and the
-# power button do. alpymist-store is where software is installed from,
-# alpymist-about says which Alpymist is running, and alpymist-settings is where
-# settings are changed. alpymist-screensaver decides when an idle machine shows
+# $VISUAL and for text files. alpymist-wifi, alpymist-power and
+# alpymist-monitor are the bar's Wi-Fi, battery, network and processor icons
+# and popups, and alpymist-power what the lid and the power button do.
+# alpymist-store is where software is installed from, alpymist-about says
+# which Alpymist is running, and alpymist-settings is where settings are
+# changed. alpymist-screensaver decides when an idle machine shows
 # a screensaver and when its screen goes off, and brings swayidle and wlopm with
 # it; alpymist-saver-mountains and alpymist-saver-starfield are the screensavers
 # Alpymist ships, and are named separately because they are packages like any
@@ -81,6 +82,7 @@ depends="
 	alpymist-keys
 	alpymist-lock
 	alpymist-menu
+	alpymist-monitor
 	alpymist-overview
 	alpymist-power
 	alpymist-saver-mountains
