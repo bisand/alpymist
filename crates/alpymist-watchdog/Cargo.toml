@@ -9,6 +9,8 @@ repository.workspace = true
 
 [dependencies]
 alpymist-displays = { workspace = true }
+# Whether to say when updates are waiting: updates.notify.
+alpymist-settings = { workspace = true }
 rustix = { workspace = true, features = ["net", "process"] }
 
 [lints]

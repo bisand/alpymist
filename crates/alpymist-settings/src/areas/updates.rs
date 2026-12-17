@@ -4,12 +4,17 @@
 //! the key its index is signed with (ADR 0006). Setting it switches both;
 //! upgrading to it is apk's, as `alpymist channel` does after switching.
 //!
+//! Whether a notice says when updates are waiting is the account's, in its
+//! `settings.toml`; the watchdog's `updates` watch reads it before each look
+//! (ADR 0019).
+//!
 //! Moving to the next Alpine release is `alpymist base upgrade` in a
 //! terminal, started by its button and by nothing else: it checks, says what
 //! it will do and asks before it changes anything (ADR 0031).
 
 use crate::env::Env;
 use crate::model::{Applies, Choice, Kind, Scope, Setting, Value};
+use crate::values::Values;
 use alpymist_core::Channel;
 use std::io::ErrorKind;
 
@@ -20,11 +25,34 @@ pub const APK_KEYS: &str = "etc/apk/keys";
 
 /// Moving to the next Alpine release.
 pub const BASE: &str = "updates.base";
+/// Whether a notice says when updates are waiting.
+pub const NOTIFY: &str = "updates.notify";
+/// Where that is kept.
+const VALUES: &str = "alpymist/settings.toml";
 
 /// The settings.
 pub fn settings() -> Vec<Setting> {
     vec![
         channel(),
+        Setting {
+            id: NOTIFY,
+            title: "Say when updates are waiting",
+            description: "Every six hours, ask the repositories what has updates, and put up a \
+                          notice when there are new ones. Nothing is installed by itself either \
+                          way.",
+            keywords: &[
+                "upgrade",
+                "notice",
+                "notification",
+                "check",
+                "security",
+                "apk",
+            ],
+            kind: Kind::Switch,
+            default: Value::Bool(true),
+            scope: Scope::Account,
+            applies: Applies::Now,
+        },
         Setting {
             id: BASE,
             title: "Next Alpine release",
@@ -62,6 +90,11 @@ pub fn get(env: &Env, s: &Setting) -> Result<Value, String> {
         // Nothing to read: it is a thing to do, not a thing to be.
         return Ok(Value::Text(String::new()));
     }
+    if s.id == NOTIFY {
+        return Ok(Values::load(&env.account(VALUES))?
+            .get(NOTIFY)
+            .unwrap_or_else(|| s.default.clone()));
+    }
     let path = env.system(REPOSITORIES);
     let text = std::fs::read_to_string(&path).map_err(|e| crate::io_error(&path, &e))?;
     Ok(Value::Text(
@@ -77,6 +110,15 @@ pub fn get(env: &Env, s: &Setting) -> Result<Value, String> {
 pub fn set(env: &Env, s: &Setting, value: Option<&Value>) -> Result<(), String> {
     if s.id == BASE {
         return super::system::in_terminal("alpymist base upgrade");
+    }
+    if s.id == NOTIFY {
+        let path = env.account(VALUES);
+        let mut values = Values::load(&path)?;
+        match value {
+            Some(v) => values.set(NOTIFY, v),
+            None => values.remove(NOTIFY),
+        }
+        return values.save(&path);
     }
     let to: Channel = value.and_then(Value::as_text).unwrap_or("stable").parse()?;
     if let Some(key) = to.opt_in_key() {
@@ -182,6 +224,19 @@ mod tests {
             !key.exists(),
             "apk would still trust it for every repository"
         );
+    }
+
+    #[test]
+    fn the_notice_is_on_until_turned_off_and_back_on() {
+        static RAN: Mutex<Vec<String>> = Mutex::new(Vec::new());
+        let (env, _) = system("notify", &RAN);
+        let settings = Settings::new();
+        let notify = super::NOTIFY;
+        assert_eq!(settings.get(&env, notify), Ok(Value::Bool(true)));
+        settings.set(&env, notify, "off", false).unwrap();
+        assert_eq!(settings.get(&env, notify), Ok(Value::Bool(false)));
+        settings.reset(&env, notify, false).unwrap();
+        assert_eq!(settings.get(&env, notify), Ok(Value::Bool(true)));
     }
 
     #[test]

@@ -220,6 +220,7 @@ here, named `startup.<program>`.
 | Setting | Values | Default |
 |---|---|---|
 | **Release channel**<br>Stable is released packages; dev is every change to main, and may break.<br>`updates.channel` · System · Next update | `stable`, `dev` | `stable` |
+| **Say when updates are waiting**<br>Every six hours, ask the repositories what has updates, and put up a notice when there are new ones. Nothing is installed by itself either way.<br>`updates.notify` | `true`, `false` | `true` |
 | **Next Alpine release**<br>Move this computer to the Alpine release after the one it is on, once Alpymist is out for it. Opens a terminal that checks first, says what it replaces and asks. There is no way back to the older release.<br>`updates.base` | An action |  |
 
 ## System

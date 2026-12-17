@@ -447,6 +447,7 @@ name = "alpymist-watchdog"
 version = "0.7.1"
 dependencies = [
  "alpymist-displays",
+ "alpymist-settings",
  "rustix 1.1.6",
 ]
 
