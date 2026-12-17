@@ -14,6 +14,7 @@ pub mod desktop_entry;
 pub mod firmware;
 pub mod guest;
 pub mod hyprland;
+pub mod updates;
 
 pub use capabilities::{Capabilities, GlesInfo, GpuDevice, Virtualisation};
 pub use channel::Channel;

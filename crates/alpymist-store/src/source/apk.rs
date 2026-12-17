@@ -8,6 +8,11 @@
 //! installed is `/lib/apk/db/installed`, in the same format, and what was
 //! asked for is `/etc/apk/world`. All of it can be read without root.
 //!
+//! That cache is only as new as root's last `apk update`, so which installed
+//! packages have updates is asked of apk afresh, as the account, with
+//! `alpymist_core::updates`: what the bar's updates icon counts is what the
+//! Updates list shows.
+//!
 //! Changing anything needs root, and goes through `alpymist-store-helper`
 //! with pkexec, which accepts only package names and four verbs. polkit
 //! decides who may and asks for the password, in the dialog the store's own
@@ -144,6 +149,14 @@ impl Source for Apk {
                     if newest.is_empty() || compare_versions(version, newest).is_gt() {
                         version.clone_into(newest);
                     }
+                }
+            }
+        }
+        if self.settings.root == Path::new("/") {
+            // Fresh where it can be: offline, the cache is all there is.
+            if let Ok(found) = alpymist_core::updates::fetch() {
+                for u in found.updates {
+                    available.insert(u.name, u.to);
                 }
             }
         }

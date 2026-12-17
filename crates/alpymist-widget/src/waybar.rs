@@ -144,6 +144,7 @@ mod tests {
             }
             assert_eq!(bar["custom/battery"]["exec"], "alpymist-power --waybar");
             assert_eq!(bar["custom/wifi"]["exec"], "alpymist-wifi --waybar");
+            assert_eq!(bar["custom/updates"]["exec"], "alpymist updates --waybar");
             assert_eq!(
                 bar["custom/system"]["exec"],
                 "alpymist-monitor system --waybar"

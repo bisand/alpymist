@@ -68,6 +68,7 @@ window#waybar {
 }
 
 #bluetooth,
+#custom-updates,
 #custom-ai,
 #custom-wifi,
 #custom-network,
@@ -82,6 +83,7 @@ window#waybar {
 }
 
 #bluetooth:hover,
+#custom-updates:hover,
 #custom-ai:hover,
 #custom-wifi:hover,
 #custom-network:hover,
@@ -92,6 +94,7 @@ window#waybar {
 #custom-tray-arrow:hover { color: @alpymist-text; }
 
 #custom-session { color: @alpymist-accent; }
+#custom-updates.waiting { color: @alpymist-accent; }
 #custom-battery.charging { color: @alpymist-accent; }
 #custom-battery.warning { color: @alpymist-warning; }
 #custom-battery.critical { color: @alpymist-error; }

@@ -8,6 +8,8 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+# Which packages have updates, asked as the account.
+alpymist-core = { workspace = true }
 alpymist-displays = { workspace = true }
 # Whether to say when updates are waiting: updates.notify.
 alpymist-settings = { workspace = true }
