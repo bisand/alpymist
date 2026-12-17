@@ -99,6 +99,13 @@ set of updates with something not told of before puts up a notice through
 `org.freedesktop.Notifications`; the same set is not told of twice. A look
 where a repository could not be reached is tried again in half an hour.
 
+It reads one setting, `updates.notify`, before each look, through
+`alpymist-settings` as everything else does; off, apk is not asked at all.
+That is the first watch to read configuration, and the one exception to the
+watchdog reading none: a check that goes out to the network every few hours
+is something an account must be able to turn off, for a metered connection
+if nothing else. The watchdog itself still reads nothing.
+
 It acts on what it has seen and installs nothing, which is what keeps it a
 watch. What it costs is a fetch of each repository's index every six hours,
 to hosts the system already fetches from.

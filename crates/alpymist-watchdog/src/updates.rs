@@ -7,6 +7,9 @@
 //! as the last `apk update`. A set of updates not told of before puts up a
 //! notice; the same set is not told of twice. Installing them stays the
 //! person's: Update › Everything in the menu.
+//!
+//! `updates.notify` turns it off: read before each look, so a change shows
+//! at the next one, and off means apk is not asked at all.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -27,6 +30,14 @@ const TICK: Duration = Duration::from_secs(20);
 struct Look {
     updates: BTreeSet<String>,
     whole: bool,
+}
+
+/// Whether the account wants to be told. A setting that cannot be read is
+/// taken as its default, on.
+fn wanted() -> bool {
+    alpymist_settings::Settings::new()
+        .get(&alpymist_settings::Env::detect(), "updates.notify")
+        .map_or(true, |v| v.as_bool() != Some(false))
 }
 
 /// Ask apk which installed packages have updates.
@@ -136,6 +147,11 @@ pub fn run() -> Result<(), String> {
     let mut next = FIRST;
     while wait(next, &socket) {
         next = EVERY;
+        if !wanted() {
+            // Asked again when turned back on: nothing told of is remembered.
+            told.clear();
+            continue;
+        }
         match look() {
             Ok(found) => {
                 if !found.whole {
