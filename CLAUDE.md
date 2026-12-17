@@ -34,12 +34,19 @@ after the merge. A branch that adds a crate and is rebased over a version
 bump is how that happens. `cargo metadata --format-version 1 >/dev/null`
 brings the lockfile up to date; commit what it changes.
 
-**Every pull request gets three reviews, every time.** Once it is open, run
-`/code-review high`, `/security-review` and `/ponytail-review` on it, fix
-what holds up, push, and say in the pull request what each found and what
-was left and why. A pull request asked for in a hurry, a one-line one and
-a dependency bump get them too; a change pushed to one after its reviews
-gets them again for what it adds.
+**Every pull request gets three reviews, every time, before it merges.**
+Once it is open, run `/code-review high <number>`, `/security-review` and
+`/ponytail-review` on it, fix what holds up and push, all before auto-merge
+is turned on. `/security-review` takes no number and reviews the branch
+checked out where it runs: run it from the pull request's own branch or
+worktree, or it reviews something else and says nothing. What each found,
+what was fixed and what was left and why goes in a "Reviews" section of the
+pull request's description. A pull request asked for in a hurry, a one-line
+one and a pin bump, the Updates workflow's included, get them too; a change
+pushed to one after its reviews gets them again for what it adds. The one
+exception is the Updates workflow's `bot/cargo-update`, which merges itself:
+it moves crates only within the ranges the manifests declare, and `cargo
+audit` and `cargo xtask deps` gate it.
 
 ## Invariants
 
