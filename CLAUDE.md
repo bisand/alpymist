@@ -149,7 +149,9 @@ holds the shipped files to that. See [ADR 0017](docs/adr/0017-ai-usage.md).
 **A watch is an entry in a list, not a new `exec-once`.** What the session
 keeps an eye on is `WATCHES` in `crates/alpymist-watchdog`, each run in a
 process of its own by `alpymist watchdog`. The watchdog is the account's:
-no root, no listening socket, no configuration. Anything that needs root, or
+no root, no listening socket, no configuration — save the one setting the
+`updates` watch reads and the one file it keeps in the runtime directory
+for the bar, both argued in ADR 0019's addendum. Anything that needs root, or
 holds secrets, or is the thing itself and not a watch over something, is not
 a watch. See [ADR 0019](docs/adr/0019-watchdog.md).
 

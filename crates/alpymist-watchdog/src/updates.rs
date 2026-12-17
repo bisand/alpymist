@@ -47,6 +47,35 @@ fn keep(updates: &[Update]) {
     }
 }
 
+/// What was kept at the last look.
+fn kept() -> Vec<Update> {
+    updates::path()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .map(|text| updates::from_text(&text))
+        .unwrap_or_default()
+}
+
+/// What to keep after a look, and what has been told of. A look that missed a
+/// repository — offline, most often — only adds: what it could not see may
+/// still be waiting, and was told of already.
+fn after(
+    found: updates::Found,
+    kept: Vec<Update>,
+    told: &BTreeSet<String>,
+) -> (Vec<Update>, BTreeSet<String>) {
+    let mut now = found.updates;
+    if found.whole {
+        return (now.clone(), named(&now));
+    }
+    for u in kept {
+        if !now.contains(&u) {
+            now.push(u);
+        }
+    }
+    let seen = named(&now);
+    (now, seen.union(told).cloned().collect())
+}
+
 /// Take away what was kept, so the bar shows nothing.
 fn forget() {
     if let Some(path) = updates::path() {
@@ -141,9 +170,11 @@ pub fn run() -> Result<(), String> {
     while wait(next, &socket) {
         next = EVERY;
         if !wanted() {
-            // Asked again when turned back on: nothing told of is remembered.
+            // Asked again when turned back on: nothing told of is remembered,
+            // and turning it on shows within half an hour.
             told.clear();
             forget();
+            next = RETRY;
             continue;
         }
         match updates::fetch() {
@@ -151,13 +182,13 @@ pub fn run() -> Result<(), String> {
                 if !found.whole {
                     next = RETRY;
                 }
-                keep(&found.updates);
-                let found = named(&found.updates);
-                if let Some((summary, body)) = notice(&found, &told) {
+                let (now, seen) = after(found, kept(), &told);
+                keep(&now);
+                if let Some((summary, body)) = notice(&named(&now), &told) {
                     tell(&summary, &body);
                 }
                 // Installed since, or gone: a later return is news again.
-                told = found;
+                told = seen;
             }
             Err(e) => {
                 eprintln!("alpymist watchdog: updates: {e}");
@@ -171,7 +202,8 @@ pub fn run() -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::notice;
+    use super::{after, named, notice};
+    use alpymist_core::updates::{Found, Update};
     use std::collections::BTreeSet;
 
     fn set(names: &[&str]) -> BTreeSet<String> {
@@ -190,5 +222,46 @@ mod tests {
         // A newer version of one already told of is news.
         let (summary, _) = notice(&set(&["a-3-r0"]), &two).unwrap();
         assert_eq!(summary, "An update is waiting");
+    }
+
+    fn update(name: &str) -> Update {
+        Update {
+            name: name.into(),
+            from: "1-r0".into(),
+            to: "2-r0".into(),
+        }
+    }
+
+    #[test]
+    fn a_look_that_missed_a_repository_forgets_nothing() {
+        let both = vec![update("a"), update("b")];
+        let (kept, told) = after(
+            Found {
+                updates: both.clone(),
+                whole: true,
+            },
+            Vec::new(),
+            &BTreeSet::new(),
+        );
+        assert_eq!(kept, both);
+        // Offline: apk lists nothing. The bar keeps both, and neither is new.
+        let offline = Found {
+            updates: Vec::new(),
+            whole: false,
+        };
+        let (still, told_after) = after(offline, kept.clone(), &told);
+        assert_eq!(still, both);
+        assert_eq!(told_after, told);
+        assert_eq!(notice(&named(&still), &told), None);
+        // Whole again, with one installed meanwhile: only the other stays.
+        let (now, _) = after(
+            Found {
+                updates: vec![update("b")],
+                whole: true,
+            },
+            still,
+            &told_after,
+        );
+        assert_eq!(now, [update("b")]);
     }
 }
