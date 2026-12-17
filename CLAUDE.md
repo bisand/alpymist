@@ -34,6 +34,13 @@ after the merge. A branch that adds a crate and is rebased over a version
 bump is how that happens. `cargo metadata --format-version 1 >/dev/null`
 brings the lockfile up to date; commit what it changes.
 
+**Every pull request gets three reviews, every time.** Once it is open, run
+`/code-review high`, `/security-review` and `/ponytail-review` on it, fix
+what holds up, push, and say in the pull request what each found and what
+was left and why. A pull request asked for in a hurry, a one-line one and
+a dependency bump get them too; a change pushed to one after its reviews
+gets them again for what it adds.
+
 ## Invariants
 
 **Nothing unsafe ships on by default.** No passwordless privilege escalation,
