@@ -8,9 +8,14 @@
 //! notice; the same set is not told of twice. Installing them stays the
 //! person's: Update › Everything in the menu.
 //!
+//! What a look found is kept in `alpymist_core::updates::path()`, for the
+//! bar's updates icon, until the next look or the end of the session.
+//!
 //! `updates.notify` turns it off: read before each look, so a change shows
-//! at the next one, and off means apk is not asked at all.
+//! at the next one, and off means apk is not asked at all and the bar shows
+//! nothing.
 
+use alpymist_core::updates::{self, Update};
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -25,13 +30,6 @@ const RETRY: Duration = Duration::from_mins(30);
 /// How often to check that Hyprland is still there while waiting.
 const TICK: Duration = Duration::from_secs(20);
 
-/// What one look found: the updates, by `name-version`, and whether every
-/// repository answered.
-struct Look {
-    updates: BTreeSet<String>,
-    whole: bool,
-}
-
 /// Whether the account wants to be told. A setting that cannot be read is
 /// taken as its default, on.
 fn wanted() -> bool {
@@ -40,32 +38,27 @@ fn wanted() -> bool {
         .map_or(true, |v| v.as_bool() != Some(false))
 }
 
-/// Ask apk which installed packages have updates.
-fn look() -> Result<Look, String> {
-    let out = Command::new("apk")
-        .args(["--no-cache", "list", "--upgradable"])
-        .stdin(Stdio::null())
-        .output()
-        .map_err(|e| format!("apk: {e}"))?;
-    if !out.status.success() {
-        return Err(format!("apk: {}", out.status));
+/// Keep what was found for the bar. One that could not be kept shows
+/// nothing there, and the notice says it all the same.
+fn keep(updates: &[Update]) {
+    let Some(path) = updates::path() else { return };
+    if let Err(e) = std::fs::write(&path, updates::to_text(updates)) {
+        eprintln!("alpymist watchdog: updates: {}: {e}", path.display());
     }
-    Ok(Look {
-        updates: updates(&String::from_utf8_lossy(&out.stdout)),
-        // apk warns of a repository it could not fetch and lists the rest:
-        // what it lists is still so, but there may be more.
-        whole: out.stderr.is_empty(),
-    })
 }
 
-/// The updates in what `apk list --upgradable` printed: each line's first
-/// word, the package and the version it would go to.
-fn updates(listed: &str) -> BTreeSet<String> {
-    listed
-        .lines()
-        .filter(|l| l.contains("[upgradable from:"))
-        .filter_map(|l| l.split_whitespace().next())
-        .map(str::to_owned)
+/// Take away what was kept, so the bar shows nothing.
+fn forget() {
+    if let Some(path) = updates::path() {
+        let _ = std::fs::remove_file(path);
+    }
+}
+
+/// Each update by what it goes to: `name-to`.
+fn named(found: &[Update]) -> BTreeSet<String> {
+    found
+        .iter()
+        .map(|u| format!("{}-{}", u.name, u.to))
         .collect()
 }
 
@@ -150,18 +143,21 @@ pub fn run() -> Result<(), String> {
         if !wanted() {
             // Asked again when turned back on: nothing told of is remembered.
             told.clear();
+            forget();
             continue;
         }
-        match look() {
+        match updates::fetch() {
             Ok(found) => {
                 if !found.whole {
                     next = RETRY;
                 }
-                if let Some((summary, body)) = notice(&found.updates, &told) {
+                keep(&found.updates);
+                let found = named(&found.updates);
+                if let Some((summary, body)) = notice(&found, &told) {
                     tell(&summary, &body);
                 }
                 // Installed since, or gone: a later return is news again.
-                told = found.updates;
+                told = found;
             }
             Err(e) => {
                 eprintln!("alpymist watchdog: updates: {e}");
@@ -169,33 +165,17 @@ pub fn run() -> Result<(), String> {
             }
         }
     }
+    forget();
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{notice, updates};
+    use super::notice;
     use std::collections::BTreeSet;
-
-    // What apk-tools 3.0.12 printed on Alpine 3.25, with a warning's line
-    // mixed in as a terminal would show it.
-    const LISTED: &str = "\
-busybox-1.38.0-r10 x86_64 {busybox} (GPL-2.0-only) [upgradable from: busybox-1.38.0-r9]
-WARNING: fetching https://cdn.alpinelinux.org/v3.25/community/x86_64/APKINDEX.tar.gz: DNS: transient error (try again later)
-ssl_client-1.38.0-r10 x86_64 {busybox} (GPL-2.0-only) [upgradable from: ssl_client-1.38.0-r9]
-";
 
     fn set(names: &[&str]) -> BTreeSet<String> {
         names.iter().map(|&n| n.to_owned()).collect()
-    }
-
-    #[test]
-    fn the_listed_updates_are_read_and_nothing_else() {
-        assert_eq!(
-            updates(LISTED),
-            set(&["busybox-1.38.0-r10", "ssl_client-1.38.0-r10"])
-        );
-        assert!(updates("").is_empty());
     }
 
     #[test]

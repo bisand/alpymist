@@ -20,6 +20,7 @@ mod report;
 mod root;
 mod secrets;
 mod settings;
+mod updates;
 
 use alpymist_core::Channel;
 use alpymist_settings::{Env, Settings};
@@ -187,9 +188,16 @@ enum Command {
         #[command(subcommand)]
         action: FirmwareAction,
     },
+    /// List the installed packages that have updates, asking the
+    /// repositories now. Installs nothing.
+    Updates {
+        /// Print the bar's updates icon, from what the session last found.
+        #[arg(long)]
+        waybar: bool,
+    },
     /// Keep watch over the desktop for as long as the session lasts: the
-    /// screens coming and going, and the bar following Hyprland. Hyprland
-    /// runs this at login.
+    /// screens coming and going, the bar following Hyprland, and updates.
+    /// Hyprland runs this at login.
     Watchdog {
         /// List the watches, and start nothing.
         #[arg(long)]
@@ -309,6 +317,10 @@ fn run(cli: &Cli) -> Result<(), Box<dyn std::error::Error>> {
     if let Command::Watchdog { list, watch } = &cli.command {
         return watchdog(*list, watch.as_deref());
     }
+    // The bar's updates icon, every minute: none of the registry either.
+    if let Command::Updates { waybar } = &cli.command {
+        return updates::run(*waybar);
+    }
     // Screens coming and going, and the lid: none of the registry either.
     if let Command::Displays { action } = &cli.command {
         return displays::run(action);
@@ -370,7 +382,8 @@ fn run(cli: &Cli) -> Result<(), Box<dyn std::error::Error>> {
         | Command::Displays { .. }
         | Command::Key { .. }
         | Command::Report { .. }
-        | Command::Watchdog { .. } => {
+        | Command::Watchdog { .. }
+        | Command::Updates { .. } => {
             unreachable!("handled above")
         }
         Command::Autostart { dry_run } => {

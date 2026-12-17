@@ -17,6 +17,8 @@ name = "alpymist-store-helper"
 path = "src/bin/helper.rs"
 
 [dependencies]
+# Which installed packages have updates, asked of apk afresh as the account.
+alpymist-core = { workspace = true }
 # polkit asks the store's own agent for passwords, shown in alpymist-auth's
 # dialog.
 alpymist-auth = { workspace = true }

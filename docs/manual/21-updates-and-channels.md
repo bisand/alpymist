@@ -19,9 +19,13 @@ flatpak update --user
 ```
 
 Nothing updates by itself. Every six hours the desktop asks the repositories
-what has updates, and a notice says so when there are new ones; installing
-them stays yours. Settings › Updates › Say when updates are waiting, or
-`alpymist set updates.notify off`, turns that off. Restart after an update that brings a new kernel.
+what has updates, and a notice says so when there are new ones; an icon in
+the bar stays while they wait, and a click on it opens the Store at them.
+Installing them stays yours. Settings › Updates › Say when updates are
+waiting, or `alpymist set updates.notify off`, turns both off.
+`alpymist updates` asks the repositories now and lists what it finds.
+
+Restart after an update that brings a new kernel.
 
 ## Which version is this
 

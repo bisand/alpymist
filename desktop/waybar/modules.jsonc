@@ -15,7 +15,7 @@
   "spacing": 0,
 
   "modules-center": ["clock"],
-  "modules-right": ["group/tray-drawer", "custom/ai", "bluetooth", "custom/wifi", "custom/network", "pulseaudio", "custom/system", "custom/battery", "custom/session"],
+  "modules-right": ["group/tray-drawer", "custom/updates", "custom/ai", "bluetooth", "custom/wifi", "custom/network", "pulseaudio", "custom/system", "custom/battery", "custom/session"],
 
   "clock": {
     "format": "{:%a %H:%M}",
@@ -55,6 +55,17 @@
     "restart-interval": 30,
     "on-click": "alpymist-ai-usage",
     "on-click-right": "alpymist-ai-usage refresh"
+  },
+
+  // Updates waiting, from what the watchdog's updates watch last found
+  // (ADR 0019): shown only while something waits, and gone as soon as it is
+  // installed. A click opens the Store at its updates. It reads a small file
+  // and fetches nothing; `alpymist set updates.notify off` hides it.
+  "custom/updates": {
+    "exec": "alpymist updates --waybar",
+    "return-type": "json",
+    "interval": 60,
+    "on-click": "alpymist-store updates"
   },
 
   // Wi-Fi is alpymist-wifi: it prints the icon and tooltip whenever iwd

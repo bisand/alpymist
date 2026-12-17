@@ -106,6 +106,17 @@ watchdog reading none: a check that goes out to the network every few hours
 is something an account must be able to turn off, for a metered connection
 if nothing else. The watchdog itself still reads nothing.
 
+What a look found is also written to `$XDG_RUNTIME_DIR/alpymist-updates`,
+for the bar's updates icon (`alpymist updates --waybar`, run by the bar
+every minute), and taken away when the setting is off or the session ends.
+That file is the other exception: the watchdog still keeps nothing of its
+own, but this watch leaves one file, in memory, for the session's bar to
+read, so that the bar fetches nothing itself. The icon drops what has been
+installed since by reading apk's database of what is installed, so it goes
+as soon as the updates are in. The Store asks apk the same way, through
+`alpymist_core::updates`, when it lists what has updates, so the icon and
+the list it opens agree.
+
 It acts on what it has seen and installs nothing, which is what keeps it a
 watch. What it costs is a fetch of each repository's index every six hours,
 to hosts the system already fetches from.
