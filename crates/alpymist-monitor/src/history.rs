@@ -72,7 +72,8 @@ impl History {
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
-        let temporary = path.with_extension("new");
+        // One bar a screen runs one of these each: a file of its own to write.
+        let temporary = path.with_extension(format!("{}.new", std::process::id()));
         if std::fs::write(&temporary, self.to_text()).is_ok() {
             let _ = std::fs::rename(&temporary, &path);
         }

@@ -117,7 +117,7 @@ pub enum Target {
 }
 
 /// What the host should do after an event.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
     /// Nothing visible changed.
     Unchanged,
@@ -157,8 +157,16 @@ impl Popup {
             page,
             config,
             model,
-            system: system::State::with_history(history.clone()),
-            network: network::State::with_history(history),
+            system: if page == Page::System {
+                system::State::with_history(history.clone())
+            } else {
+                system::State::default()
+            },
+            network: if page == Page::Network {
+                network::State::with_history(history)
+            } else {
+                network::State::default()
+            },
             loaded: false,
             sort: Sort::Processor,
             focus: FocusRing::new(first),

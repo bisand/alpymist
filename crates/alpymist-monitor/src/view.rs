@@ -15,10 +15,10 @@
 // Painting is rectangles and pens: r, m, u, x, y and w are what they are.
 #![allow(clippy::many_single_char_names, clippy::similar_names)]
 
-use crate::bar;
 use crate::history::{History, LENGTH};
 use crate::network::{self, Link};
 use crate::popup::{Focus, Page, Popup, Show, Sort, Target};
+use crate::{bar, kernel};
 use alpymist_widget::Appearance;
 use alpymist_widget::draw::{self, Ink, Metrics, Segment, Styles};
 use denise::geom::{Point, Rect, Size};
@@ -297,7 +297,7 @@ fn header(
     h: Rect,
     (icon, icon_ink): (&str, Color),
     (title, subtitle): (&str, &str),
-    figure: &str,
+    (figure, reserve): (&str, i32),
 ) {
     let u = m.unit;
     let icon_box = Rect::new(h.x - m.px(4), h.y, u * 2, h.height);
@@ -315,7 +315,7 @@ fn header(
     } else {
         draw::right_label(pen, &mut fonts.engine, st.large, h, figure, ink.text)
     };
-    let text_w = (figure_x - tx - u / 2).max(0);
+    let text_w = (figure_x.min(h.right() - reserve) - tx - u / 2).max(0);
     let line_h = h.height / 2;
     draw::label(
         pen,
@@ -448,6 +448,9 @@ fn paint_system(
     if !popup.model().is_empty() {
         about.push(popup.model().to_owned());
     }
+    if s.cores.len() > 1 {
+        about.push(format!("{} cores", s.cores.len()));
+    }
     let figure = s.cpu.map(bar::percent).unwrap_or_default();
     header(
         pen,
@@ -458,7 +461,7 @@ fn paint_system(
         layout.header,
         (bar::CPU, if busy { ink.warn } else { ink.accent }),
         ("Processor", &about.join(" · ")),
-        &figure,
+        (&figure, 0),
     );
     graph(
         pen,
@@ -517,14 +520,14 @@ fn paint_system(
             h,
             (bar::MEMORY, if full { ink.warn } else { ink.accent }),
             ("Memory", &about),
-            &figure,
+            (&figure, 0),
         );
     }
     if let Some(r) = layout.memory_bar {
         // Used, then cache after it, on the free track.
-        let cached = kernel_fraction(mem.used() + mem.cache, mem.total);
+        let cached = f64::from(kernel::fraction(mem.used() + mem.cache, mem.total));
         draw::meter(pen, r, cached, faded(ink.accent, 0x60), ink.selection);
-        let used = kernel_fraction(mem.used(), mem.total);
+        let used = f64::from(kernel::fraction(mem.used(), mem.total));
         if used > 0.0 {
             draw::meter(pen, r, used, ink.accent, Color::rgba(0, 0, 0, 0));
         }
@@ -600,10 +603,6 @@ fn paint_system(
     }
 }
 
-fn kernel_fraction(part: u64, whole: u64) -> f64 {
-    f64::from(crate::kernel::fraction(part, whole))
-}
-
 fn paint_network(
     pen: &mut Pen<'_>,
     layout: &Layout,
@@ -626,6 +625,15 @@ fn paint_network(
     } else {
         bar::NETWORK
     };
+    let peak = s
+        .history
+        .first
+        .iter()
+        .chain(&s.history.second)
+        .fold(0.0_f64, |a, b| a.max(*b))
+        .max(10_000.0);
+    let peak_text = format!("peak {}", network::rate(peak));
+    let reserve = fonts.engine.measure_line(st.small, &peak_text) + u / 2;
     header(
         pen,
         fonts,
@@ -635,7 +643,7 @@ fn paint_network(
         layout.header,
         (icon, if s.connected() { ink.accent } else { ink.dim }),
         ("Network", &subtitle),
-        "",
+        ("", reserve),
     );
     // The rates over the peak, on the right, in the graph's colours: they
     // are its legend.
@@ -661,20 +669,13 @@ fn paint_network(
             ink.accent,
         );
     }
-    let peak = s
-        .history
-        .first
-        .iter()
-        .chain(&s.history.second)
-        .fold(0.0_f64, |a, b| a.max(*b))
-        .max(10_000.0);
     let bottom = Rect::new(h.x, h.y + line_h - m.px(2), h.width, line_h);
     draw::right_label(
         pen,
         &mut fonts.engine,
         st.small,
         bottom,
-        &format!("peak {}", network::rate(peak)),
+        &peak_text,
         ink.dim,
     );
     graph(

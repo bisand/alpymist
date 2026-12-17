@@ -63,20 +63,28 @@ impl Config {
         toml::from_str(text).map_err(|e| e.to_string())
     }
 
+    /// Read the user's file; no file is the defaults.
+    ///
+    /// # Errors
+    /// The file does not parse.
+    pub fn read() -> Result<Self, String> {
+        let Some(path) = path() else {
+            return Ok(Self::default());
+        };
+        match std::fs::read_to_string(&path) {
+            Ok(text) => Self::parse(&text).map_err(|e| format!("{}: {e}", path.display())),
+            Err(_) => Ok(Self::default()),
+        }
+    }
+
     /// Read the user's file, or the defaults. A file that does not parse is
     /// reported on stderr.
     #[must_use]
     pub fn load() -> Self {
-        let Some(path) = path() else {
-            return Self::default();
-        };
-        match std::fs::read_to_string(&path) {
-            Ok(text) => Self::parse(&text).unwrap_or_else(|e| {
-                eprintln!("alpymist-monitor: {}: {e}", path.display());
-                Self::default()
-            }),
-            Err(_) => Self::default(),
-        }
+        Self::read().unwrap_or_else(|e| {
+            eprintln!("alpymist-monitor: {e}");
+            Self::default()
+        })
     }
 
     /// The file's text.

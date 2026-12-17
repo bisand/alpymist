@@ -31,19 +31,20 @@ pub struct Sampler {
     thermometer: Option<Thermometer>,
     names: HashMap<u32, String>,
     page_size: u64,
-    /// Whether to read every process: the popup does, the bar does not.
-    pub processes: bool,
+    /// Whether to read what only the popup shows: every process, and the
+    /// clock.
+    pub detail: bool,
 }
 
 impl Sampler {
     /// A sampler, with the processor's sensor found.
     #[must_use]
-    pub fn new(processes: bool) -> Self {
+    pub fn new(detail: bool) -> Self {
         Self {
             thermometer: Thermometer::find(Path::new("/sys")),
             names: HashMap::new(),
             page_size: kernel::page_size(),
-            processes,
+            detail,
         }
     }
 
@@ -53,13 +54,13 @@ impl Sampler {
         Sample {
             cpus: kernel::parse_stat(&read("/proc/stat")),
             memory: kernel::parse_meminfo(&read("/proc/meminfo")),
-            processes: if self.processes {
+            processes: if self.detail {
                 kernel::processes(Path::new("/proc"), &mut self.names)
             } else {
                 Vec::new()
             },
             temperature: self.thermometer.as_ref().and_then(Thermometer::read),
-            mhz: if self.processes {
+            mhz: if self.detail {
                 kernel::frequency_mhz(Path::new("/sys"))
             } else {
                 None
