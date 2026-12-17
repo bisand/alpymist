@@ -4,8 +4,8 @@
 //! `apk update`, so anything that reads it can say nothing is waiting while
 //! a fix is out. `apk --no-cache list --upgradable` fetches the indexes into
 //! memory instead, as any account. The watchdog's `updates` watch asks it
-//! every few hours and keeps what it found in [`path`], for the bar; the
-//! Store asks it when it opens.
+//! every few hours and keeps what it found in [`path`], for the bar and the
+//! Store; the Store asks apk itself only when nothing is kept.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -47,9 +47,15 @@ pub fn fetch() -> Result<Found, String> {
     }
     Ok(Found {
         updates: parse(&String::from_utf8_lossy(&out.stdout)),
-        // apk warns of a repository it could not fetch and lists the rest.
-        whole: out.stderr.is_empty(),
+        whole: whole(&String::from_utf8_lossy(&out.stderr)),
     })
+}
+
+/// Whether every repository answered, from what apk said beside its list:
+/// it warns of each index it could not fetch, and lists from the rest. Its
+/// other warnings say nothing about what is missing.
+fn whole(said: &str) -> bool {
+    !said.lines().any(|l| l.contains("fetching"))
 }
 
 /// The updates in what `apk list --upgradable` printed:
@@ -86,7 +92,9 @@ fn split(package: &str) -> Option<(&str, &str)> {
 }
 
 /// Where the watch keeps what it last found: in the session's runtime
-/// directory, gone at logout.
+/// directory. The watch takes it away when the session ends; one left by a
+/// session that did not end well is read through [`waiting`], so what has
+/// been installed since is not shown.
 #[must_use]
 pub fn path() -> Option<PathBuf> {
     let runtime = std::env::var_os("XDG_RUNTIME_DIR").filter(|v| !v.is_empty())?;
@@ -139,7 +147,7 @@ pub fn waiting(updates: Vec<Update>, installed_db: &str) -> Vec<Update> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Update, from_text, parse, split, to_text, waiting};
+    use super::{Update, from_text, parse, split, to_text, waiting, whole};
 
     // What apk-tools 3.0.12 printed on Alpine 3.25, with a warning's line
     // mixed in as a terminal would show it.
@@ -156,6 +164,18 @@ py3-foo-bar-2.0-r0 noarch {py3-foo-bar} (MIT) [upgradable from: py3-foo-bar-1.9-
             from: from.into(),
             to: to.into(),
         }
+    }
+
+    #[test]
+    fn only_an_index_not_fetched_makes_a_look_partial() {
+        assert!(whole(""));
+        assert!(whole(
+            "WARNING: opening /var/lib/old: No such file or directory\n"
+        ));
+        assert!(!whole(
+            "WARNING: fetching https://cdn.alpinelinux.org/v3.25/main/x86_64/APKINDEX.tar.gz: \
+             DNS: transient error (try again later)\n"
+        ));
     }
 
     #[test]

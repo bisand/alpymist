@@ -17,6 +17,7 @@ use crate::model::{Applies, Choice, Kind, Scope, Setting, Value};
 use crate::values::Values;
 use alpymist_core::Channel;
 use std::io::ErrorKind;
+use std::path::Path;
 
 /// apk's repositories.
 pub const REPOSITORIES: &str = "etc/apk/repositories";
@@ -37,9 +38,9 @@ pub fn settings() -> Vec<Setting> {
         Setting {
             id: NOTIFY,
             title: "Say when updates are waiting",
-            description: "Every six hours, ask the repositories what has updates, and put up a \
-                          notice when there are new ones. Nothing is installed by itself either \
-                          way.",
+            description: "Every six hours, ask the repositories what has updates, put up a \
+                          notice when there are new ones, and show an icon in the bar while they \
+                          wait. Nothing is installed by itself either way.",
             keywords: &[
                 "upgrade",
                 "notice",
@@ -118,7 +119,16 @@ pub fn set(env: &Env, s: &Setting, value: Option<&Value>) -> Result<(), String> 
             Some(v) => values.set(NOTIFY, v),
             None => values.remove(NOTIFY),
         }
-        return values.save(&path);
+        values.save(&path)?;
+        // Off hides the bar's icon now, not at the watch's next look. Only on
+        // the running system: a test's root is not the session's.
+        if value.and_then(Value::as_bool) == Some(false)
+            && env.root == Path::new("/")
+            && let Some(kept) = alpymist_core::updates::path()
+        {
+            let _ = std::fs::remove_file(kept);
+        }
+        return Ok(());
     }
     let to: Channel = value.and_then(Value::as_text).unwrap_or("stable").parse()?;
     if let Some(key) = to.opt_in_key() {

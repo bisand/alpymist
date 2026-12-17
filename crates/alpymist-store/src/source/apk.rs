@@ -9,9 +9,9 @@
 //! asked for is `/etc/apk/world`. All of it can be read without root.
 //!
 //! That cache is only as new as root's last `apk update`, so which installed
-//! packages have updates is asked of apk afresh, as the account, with
-//! `alpymist_core::updates`: what the bar's updates icon counts is what the
-//! Updates list shows.
+//! packages have updates is taken from what the watchdog's `updates` watch
+//! last kept, the list the bar's icon counts, and asked of apk afresh, as the
+//! account, when nothing is kept (`alpymist_core::updates`).
 //!
 //! Changing anything needs root, and goes through `alpymist-store-helper`
 //! with pkexec, which accepts only package names and four verbs. polkit
@@ -21,6 +21,7 @@
 use crate::catalog::{Entry, Installed};
 use crate::config;
 use crate::source::{Op, Source, run_command};
+use alpymist_core::updates;
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -153,11 +154,15 @@ impl Source for Apk {
             }
         }
         if self.settings.root == Path::new("/") {
-            // Fresh where it can be: offline, the cache is all there is.
-            if let Ok(found) = alpymist_core::updates::fetch() {
-                for u in found.updates {
-                    available.insert(u.name, u.to);
-                }
+            // What the bar's icon counts, when the watch has kept it; asked of
+            // apk otherwise. Offline, the cache is all there is.
+            let kept = updates::path().and_then(|p| std::fs::read_to_string(p).ok());
+            let fresh = match kept {
+                Some(text) => Ok(updates::waiting(updates::from_text(&text), &db)),
+                None => updates::fetch().map(|found| found.updates),
+            };
+            for u in fresh.unwrap_or_default() {
+                available.insert(u.name, u.to);
             }
         }
         Ok(parse_installed(&db, &world, &available))

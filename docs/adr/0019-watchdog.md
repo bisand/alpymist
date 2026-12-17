@@ -97,7 +97,9 @@ hours after, as the account: `--no-cache` fetches the indexes into memory,
 since apk's own cache is root's and only as new as the last `apk update`. A
 set of updates with something not told of before puts up a notice through
 `org.freedesktop.Notifications`; the same set is not told of twice. A look
-where a repository could not be reached is tried again in half an hour.
+where a repository could not be reached is tried again in half an hour, and
+only adds to what was found before: offline, apk lists nothing, and that is
+not news that the updates are gone.
 
 It reads one setting, `updates.notify`, before each look, through
 `alpymist-settings` as everything else does; off, apk is not asked at all.
@@ -113,9 +115,11 @@ That file is the other exception: the watchdog still keeps nothing of its
 own, but this watch leaves one file, in memory, for the session's bar to
 read, so that the bar fetches nothing itself. The icon drops what has been
 installed since by reading apk's database of what is installed, so it goes
-as soon as the updates are in. The Store asks apk the same way, through
-`alpymist_core::updates`, when it lists what has updates, so the icon and
-the list it opens agree.
+as soon as the updates are in. The Store lists what has updates from the
+same file, through `alpymist_core::updates`, so the icon and the list it
+opens agree; with nothing kept it asks apk the same way itself. Turning the
+setting off takes the file away at once; turning it on shows within half an
+hour.
 
 It acts on what it has seen and installs nothing, which is what keeps it a
 watch. What it costs is a fetch of each repository's index every six hours,
