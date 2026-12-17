@@ -45,6 +45,7 @@ closes.
 | `alpymist-store` | The Store | `installed`, `updates`, `search`, `install`, `remove`, `update`, `refresh` |
 | `alpymist-wifi` | The Wi-Fi popup | `status`, `on`, `off`, `toggle`, `scan` |
 | `alpymist-power` | The power popup | `status`, `profile [MODE]`, `suspend`, `hibernate`, `restart`, `power-off` |
+| `alpymist-monitor` | The processor and memory popup | `system`, `network` |
 | `alpymist-ai-usage` | The AI usage popup | `list`, `status`, `enable`, `disable`, `key`, `forget`, `refresh`, `tool run`, `tool install`, `tool remove` |
 | `alpymist-screensaver` | The screensaver, now | `list`, `stop` |
 | `alpymist-lock` | The lock screen | |

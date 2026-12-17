@@ -70,10 +70,9 @@ window#waybar {
 #bluetooth,
 #custom-ai,
 #custom-wifi,
-#network,
+#custom-network,
 #pulseaudio,
-#cpu,
-#memory,
+#custom-system,
 #custom-battery,
 #custom-session,
 #custom-tray-arrow {
@@ -85,10 +84,9 @@ window#waybar {
 #bluetooth:hover,
 #custom-ai:hover,
 #custom-wifi:hover,
-#network:hover,
+#custom-network:hover,
 #pulseaudio:hover,
-#cpu:hover,
-#memory:hover,
+#custom-system:hover,
 #custom-battery:hover,
 #custom-session:hover,
 #custom-tray-arrow:hover { color: @alpymist-text; }
@@ -105,6 +103,9 @@ window#waybar {
 #custom-wifi.off,
 #custom-wifi.unavailable { color: @alpymist-muted; }
 #custom-wifi.connecting { color: @alpymist-accent; }
+#custom-network.vpn { color: @alpymist-accent; }
+#custom-system.warning { color: @alpymist-warning; }
+#custom-system.critical { color: @alpymist-error; }
 
 #tray { padding: 0 4px; }
 #tray menu { background: @alpymist-page; color: @alpymist-text; }

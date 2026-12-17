@@ -15,7 +15,7 @@
   "spacing": 0,
 
   "modules-center": ["clock"],
-  "modules-right": ["group/tray-drawer", "custom/ai", "bluetooth", "custom/wifi", "network", "pulseaudio", "cpu", "memory", "custom/battery", "custom/session"],
+  "modules-right": ["group/tray-drawer", "custom/ai", "bluetooth", "custom/wifi", "custom/network", "pulseaudio", "custom/system", "custom/battery", "custom/session"],
 
   "clock": {
     "format": "{:%a %H:%M}",
@@ -68,14 +68,16 @@
     "on-click": "alpymist-wifi"
   },
 
-  // The wired port only: an empty format hides the module on Wi-Fi, and when
-  // nothing is plugged in, which custom/wifi already says.
-  "network": {
-    "interval": 5,
-    "format-wifi": "",
-    "format-ethernet": "󰈀",
-    "format-disconnected": "",
-    "tooltip-format-ethernet": "{ifname}\n{ipaddr}"
+  // The network is alpymist-monitor: a cable's icon while one is plugged
+  // in, another while only Wi-Fi is, with each link's addresses in the
+  // tooltip, and beside it whatever its popup's "Show in the bar" boxes say.
+  // A click opens the popup: traffic, links, tunnels, routes and name
+  // servers. With nothing connected it prints nothing and Waybar hides it.
+  "custom/network": {
+    "exec": "alpymist-monitor network --waybar",
+    "return-type": "json",
+    "restart-interval": 5,
+    "on-click": "alpymist-monitor network"
   },
 
   "pulseaudio": {
@@ -88,8 +90,16 @@
     "scroll-step": 5
   },
 
-  "cpu": { "interval": 5, "format": "󰍛", "tooltip-format": "Processor  {usage}%" },
-  "memory": { "interval": 10, "format": "󰘚", "tooltip-format": "Memory  {percentage}%  ({used:0.1f}G of {total:0.1f}G)" },
+  // The processor and memory are alpymist-monitor too: both icons in one
+  // module, sampled every two seconds, and beside them what the popup's boxes
+  // say. A click opens the popup: graphs, each core, the temperature, memory
+  // and swap, and the busiest processes.
+  "custom/system": {
+    "exec": "alpymist-monitor system --waybar",
+    "return-type": "json",
+    "restart-interval": 5,
+    "on-click": "alpymist-monitor system"
+  },
 
   // The battery is alpymist-power: an icon for every ten percent, with a bolt
   // while charging, and beside it whatever its popup's "Show in the bar" boxes

@@ -25,14 +25,13 @@ time says otherwise.
 | AI | How much of your AI limits is used, once a provider is set up | Opens the AI usage popup. A right click asks again now. |
 | Bluetooth | What is connected. Absent while Bluetooth is off. | Opens the Bluetooth device list in a terminal |
 | Wi-Fi | The network and its strength | Opens the Wi-Fi popup |
-| Network | A wired connection, when there is one | |
+| Network | A cable's icon while one is plugged in, another while only Wi-Fi is. The traffic, if you tick it in the popup. | Opens the network popup: traffic in and out over the last two minutes, each link with its addresses and speed, VPNs such as Tailscale, the gateway and the name servers |
 | Speaker | The volume | Opens the volume mixer. A right click mutes. |
-| Processor | Use, when the pointer rests on it | |
-| Memory | Use, when the pointer rests on it | |
+| Processor and memory | Two icons, and the use and temperature if you tick them in the popup | Opens the processor popup: use over the last two minutes, each core, the clock and temperature, memory used, cached and free, swap, and the five busiest processes, by processor or by memory |
 | Battery | The charge, and whatever else Settings › Power adds | Opens the power popup |
 | Power | | Opens the System menu |
 
-The Wi-Fi, power and AI popups open under the bar and close with
+The Wi-Fi, network, processor, power and AI popups open under the bar and close with
 <kbd>Esc</kbd> or a second click.
 
 ## Hiding it
