@@ -30,31 +30,18 @@ pub struct Sample {
 }
 
 impl Sample {
-    /// Read it all now. The routes and name servers only when `routes`: the
-    /// bar does not show them.
+    /// Read it all now.
     #[must_use]
-    pub fn now(routes: bool) -> Self {
+    pub fn now() -> Self {
         let read = |p: &str| std::fs::read_to_string(p).unwrap_or_default();
         Self {
             at: Instant::now(),
             traffic: net::parse_net_dev(&read("/proc/net/dev")),
             interfaces: net::interfaces(Path::new("/sys")),
             addresses: alpymist_wifi::address::all(),
-            gateway: if routes {
-                net::parse_route(&read("/proc/net/route"))
-            } else {
-                None
-            },
-            gateway6: if routes {
-                net::parse_route6(&read("/proc/net/ipv6_route"))
-            } else {
-                None
-            },
-            dns: if routes {
-                net::parse_resolv(&read("/etc/resolv.conf"))
-            } else {
-                Vec::new()
-            },
+            gateway: net::parse_route(&read("/proc/net/route")),
+            gateway6: net::parse_route6(&read("/proc/net/ipv6_route")),
+            dns: net::parse_resolv(&read("/etc/resolv.conf")),
         }
     }
 }

@@ -18,6 +18,7 @@ use alpymist_monitor::popup::Page;
 use alpymist_monitor::{bar, network, system};
 use std::os::unix::net::UnixListener;
 use std::process::ExitCode;
+use std::time::{Duration, Instant};
 
 const USAGE: &str = "\
 usage: alpymist-monitor [system | network] [--waybar]
@@ -70,21 +71,81 @@ fn main() -> ExitCode {
     }
 }
 
+/// What the bar's module prints, and when.
+///
+/// Waybar lays the bar out again for every line it reads, and the tooltip's
+/// figures change at every sample. So what shows on the bar — the text and
+/// its colour — goes out at once, and a line whose only change is the
+/// tooltip waits until the last is [`TOOLTIP_EVERY`] old.
+struct Printer {
+    text: String,
+    class: &'static str,
+    line: String,
+    at: Instant,
+    error: Option<String>,
+}
+
+/// How stale a tooltip may get.
+const TOOLTIP_EVERY: Duration = Duration::from_secs(10);
+
+impl Printer {
+    fn new() -> Self {
+        Self {
+            text: String::new(),
+            class: "",
+            line: String::new(),
+            at: Instant::now(),
+            error: None,
+        }
+    }
+
+    /// What the popups chose to show; a file that does not parse is said
+    /// once, not at every sample.
+    fn config(&mut self) -> Config {
+        match Config::read() {
+            Ok(c) => {
+                self.error = None;
+                c
+            }
+            Err(e) => {
+                if self.error.as_ref() != Some(&e) {
+                    eprintln!("alpymist-monitor: {e}");
+                }
+                self.error = Some(e);
+                Config::default()
+            }
+        }
+    }
+
+    /// The line for Waybar: the new one, or the last if only its tooltip
+    /// changed and that recently.
+    fn line(&mut self, text: String, tooltip: &str, class: &'static str) -> String {
+        if text != self.text || class != self.class || self.at.elapsed() >= TOOLTIP_EVERY {
+            self.line = alpymist_widget::waybar::line(&text, tooltip, class);
+            self.text = text;
+            self.class = class;
+            self.at = Instant::now();
+        }
+        self.line.clone()
+    }
+}
+
 /// The processor and memory in the bar, sampled every two seconds, the
 /// graph kept for the popup to open with.
 fn waybar_system() {
     let name = Page::System.name();
     let mut sampler = system::Sampler::new(false);
     let mut state = system::State::with_history(History::load(name));
+    let mut printer = Printer::new();
     alpymist_widget::waybar::follow(
         || {
             state.update(sampler.sample());
             if state.cpu.is_some() {
                 state.history.save(name);
             }
-            let show = Config::load().system;
-            alpymist_widget::waybar::line(
-                &bar::system_text(&state, &show),
+            let show = printer.config().system;
+            printer.line(
+                bar::system_text(&state, &show),
                 &bar::system_summary(&state),
                 bar::system_class(&state),
             )
@@ -97,15 +158,16 @@ fn waybar_system() {
 fn waybar_network() {
     let name = Page::Network.name();
     let mut state = network::State::with_history(History::load(name));
+    let mut printer = Printer::new();
     alpymist_widget::waybar::follow(
         || {
-            state.update(network::Sample::now(false));
+            state.update(network::Sample::now());
             if state.rates.is_some() {
                 state.history.save(name);
             }
-            let show = Config::load().network;
-            alpymist_widget::waybar::line(
-                &bar::network_text(&state, &show),
+            let show = printer.config().network;
+            printer.line(
+                bar::network_text(&state, &show),
                 &bar::network_summary(&state),
                 bar::network_class(&state),
             )
@@ -118,7 +180,6 @@ fn waybar_network() {
 fn open(page: Page, listener: Option<UnixListener>) -> Result<bool, String> {
     use alpymist_monitor::kernel;
     use alpymist_monitor::popup::Popup;
-    use std::time::Duration;
     use widget::Event;
 
     let appearance = alpymist_widget::appearance();
@@ -133,11 +194,11 @@ fn open(page: Page, listener: Option<UnixListener>) -> Result<bool, String> {
     {
         let events = events.clone();
         std::thread::spawn(move || {
-            let mut sampler = system::Sampler::new(true);
+            let mut sampler = (page == Page::System).then(|| system::Sampler::new(true));
             for n in 0u32.. {
-                let event = match page {
-                    Page::System => Event::System(sampler.sample()),
-                    Page::Network => Event::Network(network::Sample::now(true)),
+                let event = match &mut sampler {
+                    Some(sampler) => Event::System(sampler.sample()),
+                    None => Event::Network(network::Sample::now()),
                 };
                 if events.send(event).is_err() {
                     return;
@@ -181,4 +242,23 @@ fn open(_: Page, _: Option<UnixListener>) -> Result<bool, String> {
          To see it here: cargo run -p alpymist-monitor --example snapshot -- out/"
             .into(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Printer;
+
+    #[test]
+    fn a_tooltip_alone_waits_and_what_the_bar_shows_does_not() {
+        let mut p = Printer::new();
+        let first = p.line("a".into(), "1%", "normal");
+        assert!(first.contains("1%"));
+        assert_eq!(
+            p.line("a".into(), "2%", "normal"),
+            first,
+            "the tooltip waits"
+        );
+        assert!(p.line("a".into(), "3%", "warning").contains("3%"));
+        assert!(p.line("b".into(), "4%", "warning").contains("4%"));
+    }
 }
