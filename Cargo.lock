@@ -40,7 +40,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-clipboard",
  "alpymist-core",
@@ -54,7 +54,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-about"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-core",
  "alpymist-ui",
@@ -67,7 +67,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-ai-usage"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-core",
  "alpymist-widget",
@@ -81,7 +81,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-auth"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-dbus",
  "alpymist-widget",
@@ -96,7 +96,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-clipboard"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-core",
  "serde",
@@ -106,18 +106,18 @@ dependencies = [
 
 [[package]]
 name = "alpymist-core"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "alpymist-dbus"
-version = "0.7.1"
+version = "0.8.0"
 
 [[package]]
 name = "alpymist-displays"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -126,7 +126,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-fingerprint"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-auth",
  "alpymist-dbus",
@@ -139,7 +139,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-glesprobe"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-core",
  "libloading 0.9.1",
@@ -147,7 +147,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-greeter"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-ui",
  "denise",
@@ -165,7 +165,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-hwprobe"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-core",
  "alpymist-glesprobe",
@@ -173,7 +173,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-install"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-core",
  "alpymist-hwprobe",
@@ -192,7 +192,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-lock"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-greeter",
  "alpymist-pam",
@@ -204,7 +204,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-menu"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-clipboard",
  "alpymist-core",
@@ -220,7 +220,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-monitor"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-widget",
  "alpymist-wifi",
@@ -235,7 +235,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-overview"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-displays",
  "alpymist-widget",
@@ -249,11 +249,11 @@ dependencies = [
 
 [[package]]
 name = "alpymist-pam"
-version = "0.7.1"
+version = "0.8.0"
 
 [[package]]
 name = "alpymist-power"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-widget",
  "denise",
@@ -268,7 +268,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-saver-mountains"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-screensaver",
  "alpymist-ui",
@@ -279,7 +279,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-saver-starfield"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-screensaver",
  "alpymist-ui",
@@ -289,7 +289,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-screensaver"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-displays",
  "alpymist-ui",
@@ -302,7 +302,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-settings"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-ai-usage",
  "alpymist-clipboard",
@@ -319,7 +319,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-settings-app"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-about",
  "alpymist-core",
@@ -338,7 +338,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-solitaire"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-widget",
  "denise",
@@ -349,7 +349,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-solitaire-console"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-solitaire",
  "alpymist-ui",
@@ -364,7 +364,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-splash"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-ui",
  "denise",
@@ -378,7 +378,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-store"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-auth",
  "alpymist-core",
@@ -395,7 +395,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-theme"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "denise",
  "serde",
@@ -404,7 +404,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-thunderbolt"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-widget",
  "denise",
@@ -417,7 +417,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-ui"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "denise",
  "denise-drm",
@@ -434,7 +434,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-wallpaper"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-ui",
  "denise",
@@ -445,7 +445,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-watchdog"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-core",
  "alpymist-displays",
@@ -455,7 +455,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-wayland"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "bytemuck",
  "rustix 1.1.6",
@@ -467,7 +467,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-widget"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-menu",
  "alpymist-wayland",
@@ -479,7 +479,7 @@ dependencies = [
 
 [[package]]
 name = "alpymist-wifi"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-dbus",
  "alpymist-widget",
@@ -2889,7 +2889,7 @@ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 
 [[package]]
 name = "xtask"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "alpymist-core",
  "clap",
