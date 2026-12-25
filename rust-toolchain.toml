@@ -2,6 +2,6 @@
 # The latest stable Rust, and the only place its version is written: the
 # workflows and ci/build-packages.sh read it here. updates.yml moves it
 # (ADR 0031).
-channel = "1.100.1"
+channel = "1.101.0"
 components = ["rustfmt", "clippy"]
 targets = ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]
