@@ -36,14 +36,16 @@ go to it, after its passphrase if it is encrypted. Take it out after Eject,
 which is in the menu behind the button at the top right, and on the secondary
 button at the side.
 
+What <kbd>Delete</kbd> throws away is in Trash at the side, from your home
+folder, a stick and `/tmp` alike, and takes up room until it is deleted for
+good. Put it back, delete it or empty the trash from the menu on the secondary
+button.
+
 Thunar is installed as well, and among the menu's applications. It is what
-opens when a browser shows a download in its folder, and where the trash is:
-what <kbd>Delete</kbd> in Skuff threw away, from your home folder or a stick,
-is put back or deleted for good there, and takes up room until it is. What was
-thrown away in `/tmp` is not shown there, and is gone at the next start. Thunar
-is also what to use for phones and Windows shares, which need `gvfs-mtp` and
-`gvfs-smb`: the menu's Install › Alpine package adds them. To have it open
-folders again, choose it in Settings › Default applications.
+opens when a browser shows a download in its folder, and what to use for
+phones and Windows shares, which need `gvfs-mtp` and `gvfs-smb`: the menu's
+Install › Alpine package adds them. To have it open folders again, choose it
+in Settings › Default applications.
 
 Pictures open in Ristretto, films and music in mpv, and archives in
 xarchiver, which also gives Thunar's menu "Extract here" and "Create

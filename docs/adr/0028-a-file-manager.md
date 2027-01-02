@@ -149,3 +149,22 @@ and an encrypted one as USB drives, a wrong passphrase, ejecting, and
 ejecting with a file in use. Then on a system installed from an image of this
 change (aarch64): it is there, opens folders, and Thunar shows what it threw
 away at home and on a stick. Not tried: a real stick, a card reader, x86_64.
+
+## Addendum, 2027-01-02: the trash is Skuff's too
+
+Skuff 0.3.0 shows the trash, puts back what is in it and empties it, at home
+and on every mounted disk, whichever program threw it away. That is the
+second of the four things the addendum above left to Thunar. What was thrown
+away in `/tmp` is shown with the rest, which GIO does not do.
+
+What a stick says about its own trash is not trusted: a note on it cannot have
+something put back anywhere but on that stick, by a path or through a link,
+and only what was listed is deleted.
+
+**Thunar stays**, for a browser's "Show in folder", phones and Windows shares,
+and "Extract here" and "Create archive". Taking it out waits for the first two.
+
+Tried on an installed 0.8.0 in a virtual machine (aarch64), with Skuff put in by
+hand: things thrown away by `gio` and by Skuff, at home, in `/tmp` and on a FAT
+stick, put back and deleted, and an ext4 stick made to have a file put back in
+the home folder, which was refused. Not tried: a real stick, x86_64 hardware.
