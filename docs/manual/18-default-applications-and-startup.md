@@ -10,7 +10,7 @@ Each list offers the installed applications that can open that kind.
 |---|---|---|
 | Web browser | Links and web pages | LibreWolf |
 | Mail | Email addresses and messages | Nothing installed |
-| File manager | Folders | Thunar |
+| File manager | Folders | Skuff |
 | Text editor | Text files, configuration and code | squint |
 | Terminal | Commands, and programs that run in one | foot |
 | Images | Pictures and photos | Ristretto |
@@ -20,7 +20,7 @@ Each list offers the installed applications that can open that kind.
 | Archives | Zip files, tarballs | xarchiver |
 | Calendar | Calendar files and subscriptions | Nothing installed |
 
-The file manager is Thunar: <kbd>Super</kbd>+<kbd>E</kbd> opens it, as does
+The file manager is Skuff: <kbd>Super</kbd>+<kbd>E</kbd> opens it, as does
 a keyboard's Files key, and it is among the menu's applications. An account
 older than the file manager has neither that key nor the editor's until its
 `hyprland.conf` is given the lines
@@ -29,9 +29,18 @@ older than the file manager has neither that key nor the editor's until its
 `bind = SUPER SHIFT, E, exit`, which logged out at once and is no longer
 shipped: logging out is in the menu's System page.
 
-Thunar shows folders as a list; Edit › Preferences in it changes that.
-Windows shares and phones need `gvfs-smb` and `gvfs-mtp`, which the menu's
-Install › Alpine package adds.
+Skuff has tabs and, with <kbd>F3</kbd>, two panes; <kbd>Space</kbd> shows
+what is in a file without opening it, and `skuff --help` lists its keys. A
+stick or a card that is plugged in is listed at the side and opened when you
+go to it, after its passphrase if it is encrypted. Take it out after Eject,
+which is in the menu behind the button at the top right, and on the secondary
+button at the side.
+
+Thunar is installed as well, and among the menu's applications. It is what
+opens when a browser shows a download in its folder, and what to use for
+phones and Windows shares, which need `gvfs-mtp` and `gvfs-smb`: the menu's
+Install › Alpine package adds them. To have it open folders again, choose it
+in Settings › Default applications.
 
 Pictures open in Ristretto, films and music in mpv, and archives in
 xarchiver, which also gives Thunar's menu "Extract here" and "Create

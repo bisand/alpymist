@@ -102,3 +102,41 @@ of Samba, and `gvfs-mtp` is for phones. Both are packages someone adds.
   needs a session polkit calls active.
 - If a file manager of our own is ever written, this is what it replaces,
   and the rules for drives stay as they are.
+
+## Addendum, 2027-01-02: Skuff opens folders
+
+The last consequence above has come about. [Skuff](https://github.com/bisand/skuff)
+is a file manager drawn with DeniseUI, in a repository of its own because it
+also runs on macOS, Windows and a screen with no desktop. It has what was
+missing when this was decided: copying with progress and conflicts, the trash
+other file managers use, drives, and dragging, to and from other programs as
+well.
+
+**Skuff opens folders**, by `/etc/xdg/mimeapps.list`, so Automatic in
+Settings comes to it, on systems already installed too. An account that chose
+another keeps it. `aports/skuff` builds it from a pinned release, as squint
+and cliamp are; it adds 4 MiB, with the theme's colours and font and no GTK.
+
+**The rules for drives stay as they are**, and Skuff keeps to them: it asks
+udisks2 to open a drive when someone goes to it, and never because it was
+plugged in. It lists no disk of the machine's own before something has
+mounted it, so it never asks for an administrator's password. It speaks to
+udisks2 with `alpymist-dbus` (ADR 0025), and a passphrase goes to udisks2 on
+the system bus and nowhere else.
+
+**Thunar stays installed.** Three things are still its own:
+
+- A browser's "Show in folder" asks the session bus for
+  `org.freedesktop.FileManager1`, which Thunar answers. `alpymist-dbus` does
+  not do the session bus, so Skuff does not.
+- Phones and Windows shares, with `gvfs-mtp` and `gvfs-smb`.
+- "Extract here" and "Create archive". Skuff opens an archive as a folder to
+  copy from, and makes none.
+
+So two file managers are installed and both are in the menu. Taking Thunar
+out waits for the first two.
+
+Tried on an installed 0.8.0 in a virtual machine (aarch64), with the package
+and the new list put in by hand: <kbd>Super</kbd>+<kbd>E</kbd>, a FAT stick
+and an encrypted one as USB drives, a wrong passphrase, ejecting, and
+ejecting with a file in use. Not tried: a real stick, a card reader, x86_64.

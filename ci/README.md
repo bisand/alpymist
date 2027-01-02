@@ -31,7 +31,7 @@ Seven workflows:
 - **Updates** (`.github/workflows/updates.yml`): daily. `cargo update` as a
   pull request that merges itself when CI is green, on Sundays or at once on
   a `cargo audit` advisory; a pull request for each newer upstream release of
-  squint, validity-fprintd, cliamp or DeniseUI's minor version, for a person
+  squint, skuff, validity-fprintd, cliamp or DeniseUI's minor version, for a person
   to merge (`ci/bump-aport.sh` does the move); an issue when Alpine has a
   newer branch than ours. Any failure opens an issue. Its branches and pull
   requests are the Alpymist Updates app's (variable `UPDATES_APP_CLIENT_ID`,
@@ -40,7 +40,7 @@ Seven workflows:
 
 Dev also runs every Monday with no push, so it follows Alpine's libraries.
 
-squint, validity-fprintd and cliamp are built from pinned upstream releases. Each is
+squint, skuff, validity-fprintd and cliamp are built from pinned upstream releases. Each is
 kept in the Actions cache under a key of its aport and the builder, and built
 again only when one of those changes, or at least once a month so it follows
 Alpine's libraries.
@@ -71,7 +71,7 @@ compiles with a feature a neighbour turns on; CI does, with
 `ci/build-programs.sh alone`, which checks each package by itself (ADR 0006,
 addendum of 2026-10-04). A new program is added to its group in that script; a package
 whose program is not there fails at `package()`, with nothing to install.
-squint, validity-fprintd and cliamp build in their own trees, as upstream wrote them.
+squint, skuff, validity-fprintd and cliamp build in their own trees, as upstream wrote them.
 The ISO jobs build no packages at all: they index and sign the ones the
 package jobs made. What is left of an image's time is mostly squashing the
 kernel's firmware.
@@ -269,9 +269,9 @@ cargo xtask version 0.0.5                 # write it everywhere, pkgrel back to 
 cargo update --workspace                  # and into Cargo.lock
 ```
 
-squint, validity-fprintd, cliamp and `alpymist-keys` keep versions of their
+squint, skuff, validity-fprintd, cliamp and `alpymist-keys` keep versions of their
 own: they are built from pinned upstream releases and from a key file, not
-from this workspace. Moving to a new squint, validity-fprintd or cliamp is
+from this workspace. Moving to a new squint, skuff, validity-fprintd or cliamp is
 its `pkgver` and `sha512sums` in its `APKBUILD`.
 
 ### Cutting a release
