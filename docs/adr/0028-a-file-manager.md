@@ -131,7 +131,9 @@ the system bus and nowhere else.
   not do the session bus, so Skuff does not.
 - Showing the trash, putting back what was thrown away before, and emptying
   it. Skuff only puts things there, and takes that back with
-  <kbd>Ctrl</kbd>+<kbd>Z</kbd> while it is open.
+  <kbd>Ctrl</kbd>+<kbd>Z</kbd> while it is open. What it throws away in `/tmp`
+  goes to a trash there, which Thunar does not show: GIO has none on a mount of
+  the system's own.
 - Phones and Windows shares, with `gvfs-mtp` and `gvfs-smb`. GIO gives a place
   that is not a plain folder, `trash:///` among them, to Thunar by itself:
   Skuff says that it takes paths only.
@@ -144,4 +146,6 @@ out waits for the first three.
 Tried on an installed 0.8.0 in a virtual machine (aarch64), with the package
 and the new list put in by hand: <kbd>Super</kbd>+<kbd>E</kbd>, a FAT stick
 and an encrypted one as USB drives, a wrong passphrase, ejecting, and
-ejecting with a file in use. Not tried: a real stick, a card reader, x86_64.
+ejecting with a file in use. Then on a system installed from an image of this
+change (aarch64): it is there, opens folders, and Thunar shows what it threw
+away at home and on a stick. Not tried: a real stick, a card reader, x86_64.
