@@ -124,17 +124,22 @@ mounted it, so it never asks for an administrator's password. It speaks to
 udisks2 with `alpymist-dbus` (ADR 0025), and a passphrase goes to udisks2 on
 the system bus and nowhere else.
 
-**Thunar stays installed.** Three things are still its own:
+**Thunar stays installed.** Four things are still its own:
 
 - A browser's "Show in folder" asks the session bus for
   `org.freedesktop.FileManager1`, which Thunar answers. `alpymist-dbus` does
   not do the session bus, so Skuff does not.
-- Phones and Windows shares, with `gvfs-mtp` and `gvfs-smb`.
+- Showing the trash, putting back what was thrown away before, and emptying
+  it. Skuff only puts things there, and takes that back with
+  <kbd>Ctrl</kbd>+<kbd>Z</kbd> while it is open.
+- Phones and Windows shares, with `gvfs-mtp` and `gvfs-smb`. GIO gives a place
+  that is not a plain folder, `trash:///` among them, to Thunar by itself:
+  Skuff says that it takes paths only.
 - "Extract here" and "Create archive". Skuff opens an archive as a folder to
   copy from, and makes none.
 
 So two file managers are installed and both are in the menu. Taking Thunar
-out waits for the first two.
+out waits for the first three.
 
 Tried on an installed 0.8.0 in a virtual machine (aarch64), with the package
 and the new list put in by hand: <kbd>Super</kbd>+<kbd>E</kbd>, a FAT stick
