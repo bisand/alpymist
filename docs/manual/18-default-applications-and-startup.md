@@ -37,9 +37,9 @@ which is in the menu behind the button at the top right, and on the secondary
 button at the side.
 
 What <kbd>Delete</kbd> throws away is in Trash at the side, from your home
-folder, a stick and `/tmp` alike, and takes up room until it is deleted for
-good. Put it back, delete it or empty the trash from the menu on the secondary
-button.
+folder, a stick and `/tmp` alike. Put it back, delete it for good or empty the
+trash from the menu on the secondary button; until then it takes up room. What
+was thrown away in `/tmp` is gone at the next start.
 
 Thunar is installed as well, and among the menu's applications. It is what
 opens when a browser shows a download in its folder, and what to use for
