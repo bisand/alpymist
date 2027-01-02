@@ -159,8 +159,9 @@ away in `/tmp` is shown with the rest, which GIO does not do.
 
 What a stick says about its own trash is not trusted: a note on it cannot have
 something put back anywhere but on that stick, by a path or through a link.
-Only what was listed is deleted, a folder with all that is in it: 0.3.0 lets
-files be pasted into a folder that is in the trash, and they go with it.
+Only what was listed is deleted, a folder with all that is in it. 0.3.0 let
+files be pasted into a folder that is in the trash, and they went with it;
+0.3.1 does not.
 
 **Thunar stays**, for a browser's "Show in folder", phones and Windows shares,
 and "Extract here" and "Create archive". Taking it out waits for the first two.

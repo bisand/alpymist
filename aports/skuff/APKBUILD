@@ -9,7 +9,7 @@ pkgname=skuff
 # numbering here (ADR 0008): nothing in this workspace decides it, so neither
 # the release version nor the build number is stamped onto it. Moving to a new
 # Skuff is this line and its sha512 below.
-pkgver=0.3.0
+pkgver=0.3.1
 pkgrel=0
 pkgdesc="File manager drawn with DeniseUI"
 url="https://github.com/bisand/skuff"
@@ -44,5 +44,5 @@ package() {
 # `abuild checksum` over it, so a tarball that is not the one this was
 # written against fails the build.
 sha512sums="
-14ecffd26b70545e6da2c50d0c046cd5ee957e02516428c15f7082ccef43ed60796c3bed2ca3f07642023b3dbcadb055f5aa41f2e89bdb85a5db6da695afe7cd  skuff-0.3.0.tar.gz
+aef54f60d3746c0d849072308439d2aba3a68f081895f44a235e9b4865cf3df9ffc2907f0fcf965466c0f9e2fe7d7306dcd121d38f08896d0c3c480bcf3d4e26  skuff-0.3.1.tar.gz
 "
