@@ -20,7 +20,13 @@ use std::path::{Path, PathBuf};
 /// directory in `aports/` carries the workspace version, so a new aport is
 /// covered the day it is added — and `ci/build-packages.sh` leaves exactly
 /// these unstamped.
-const INDEPENDENT: [&str; 4] = ["alpymist-keys", "cliamp", "squint", "validity-fprintd"];
+const INDEPENDENT: [&str; 5] = [
+    "alpymist-keys",
+    "cliamp",
+    "skuff",
+    "squint",
+    "validity-fprintd",
+];
 
 /// Set every version to `set`, or, without one, check that they already agree.
 ///

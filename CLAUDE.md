@@ -120,7 +120,7 @@ dynamically, since abuild's own replaces `.cargo/config.toml`'s. See
 
 **Two lists of independent packages must agree.** `INDEPENDENT` in
 `ci/build-packages.sh` and `INDEPENDENT` in `xtask/src/version.rs` both hold
-`squint`, `validity-fprintd`, `cliamp` and `alpymist-keys`. They are not built from this workspace, so
+`squint`, `skuff`, `validity-fprintd`, `cliamp` and `alpymist-keys`. They are not built from this workspace, so
 neither the dev stamp nor the build number touches them. Adding a package like
 that means editing both.
 
@@ -239,7 +239,7 @@ merge a move to the next release before the last release on this one is out:
 systems get `alpymist base upgrade`, and its fixes, only from the repository
 they are on. See [ADR 0031](docs/adr/0031-following-alpine-and-upstream.md).
 
-**squint's, validity-fprintd's and cliamp's `sha512sums` are real pins.** They are the
+**squint's, skuff's, validity-fprintd's and cliamp's `sha512sums` are real pins.** They are the
 aports fetched from upstream, named in `FETCHED` in `ci/build-packages.sh`,
 which deliberately does *not* run `abuild checksum` over them — that
 subcommand deletes the block and regenerates it from whatever was downloaded,

@@ -22,9 +22,9 @@
 #                  below 0.0.5, so dev stays ahead of the release it follows
 #                  and meets the next one when it arrives (ADR 0006). Needs the
 #                  git history at /src.
-#   PACKAGE_CACHE  a directory kept between builds. squint,
-#                  validity-fprintd and cliamp are built from pinned upstream releases, so
-#                  what they build to depends only on their aports and the
+#   PACKAGE_CACHE  a directory kept between builds. squint, skuff,
+#                  validity-fprintd and cliamp are built from pinned upstream
+#                  releases, so what they build to depends only on their aports and the
 #                  builder: they are kept there and not built again until one of
 #                  those changes.
 #   PREBUILT       a directory of this architecture's packages, already built
@@ -43,15 +43,15 @@ ARCH="$(apk --print-arch)"
 REPO=~/packages/ap/"$ARCH"
 KEYS=~/packages/keys
 CACHE="${PACKAGE_CACHE:-}"
-CACHED=" squint validity-fprintd cliamp "
+CACHED=" squint skuff validity-fprintd cliamp "
 CHANNEL="${CHANNEL:-stable}"
 BUILD="${BUILD:-}"
 # Built from a pinned upstream release or a key file, not from this workspace:
 # versioned by hand, on every channel, and given neither the dev stamp nor the
 # build number. xtask's version command holds the same list.
-INDEPENDENT=" squint validity-fprintd cliamp alpymist-keys "
+INDEPENDENT=" squint skuff validity-fprintd cliamp alpymist-keys "
 # Fetched from upstream, their committed sha512sums the pin.
-FETCHED=" squint validity-fprintd cliamp "
+FETCHED=" squint skuff validity-fprintd cliamp "
 
 # Kept from one dev run to the next, when the workflow gives it somewhere:
 # what cargo downloaded, and what it compiled of other people's crates.
@@ -63,7 +63,7 @@ export CARGO_HOME="${KEPT:-/tmp}/cargo"
 # of a group builds every program in it, in one cargo run, and the others find
 # theirs there. It takes the one path and the one directory to be so: cargo
 # knows a crate of the workspace by its path, and a second copy would be other
-# crates to it, built again. squint and validity-fprintd build as upstream
+# crates to it, built again. squint, skuff and validity-fprintd build as upstream
 # wrote them, in their own trees.
 #
 # Both channels build the release profile as it is, full link-time
@@ -143,7 +143,7 @@ if [ -n "${PREBUILT:-}" ]; then
 	cp "$PREBUILT"/*.apk "$REPO"/
 	reindex
 else
-	# The one Rust everything here is built with, squint and validity-fprintd
+	# The one Rust everything here is built with, squint, skuff and validity-fprintd
 	# in their own trees included: what rust-toolchain.toml names, from the
 	# Rust project (ADR 0005's addendum of 2026-12-14). No aport has cargo in
 	# its makedepends, which would bring Alpine's, an older one.
@@ -155,7 +155,7 @@ else
 	# what that says; abuild adds to these.
 	export RUSTFLAGS="-C target-feature=-crt-static"
 	workspace
-	for pkg in alpymist-keys alpymist alpymist-menu alpymist-overview alpymist-about alpymist-wifi alpymist-auth alpymist-splash alpymist-install alpymist-lock alpymist-power alpymist-monitor alpymist-thunderbolt alpymist-settings alpymist-screensaver alpymist-saver-mountains alpymist-saver-starfield alpymist-solitaire alpymist-store alpymist-greeter alpymist-fingerprint alpymist-ai-usage squint validity-fprintd cliamp alpymist-desktop; do
+	for pkg in alpymist-keys alpymist alpymist-menu alpymist-overview alpymist-about alpymist-wifi alpymist-auth alpymist-splash alpymist-install alpymist-lock alpymist-power alpymist-monitor alpymist-thunderbolt alpymist-settings alpymist-screensaver alpymist-saver-mountains alpymist-saver-starfield alpymist-solitaire alpymist-store alpymist-greeter alpymist-fingerprint alpymist-ai-usage squint skuff validity-fprintd cliamp alpymist-desktop; do
 		mkdir -p ~/ap/"$pkg"
 		cp -r /src/aports/"$pkg"/. ~/ap/"$pkg"/
 		if [[ "$INDEPENDENT" != *" $pkg "* ]]; then
@@ -191,7 +191,7 @@ else
 		echo "    $pkg"
 		# Our own packages build from the workspace copied in above, so their
 		# checksums describe files that were just written and are computed here
-		# rather than committed. squint, validity-fprintd and cliamp are fetched from
+		# rather than committed. squint, skuff, validity-fprintd and cliamp are fetched from
 		# upstream, and their committed sha512s are the pins: `abuild checksum`
 		# would delete that block and write whatever was downloaded, so it is not
 		# run over them. abuild checks the sums itself while fetching, and stops

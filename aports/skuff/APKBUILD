@@ -1,0 +1,48 @@
+# Contributor: André Biseth <andre@biseth.net>
+# Maintainer: André Biseth <andre@biseth.net>
+#
+# Skuff, the desktop's file manager, pinned to a release of
+#   https://github.com/bisand/skuff
+# See ADR 0028, and its addendum.
+pkgname=skuff
+# Skuff's own version, from the release this is built from. It keeps its
+# numbering here (ADR 0008): nothing in this workspace decides it, so neither
+# the release version nor the build number is stamped onto it. Moving to a new
+# Skuff is this line and its sha512 below.
+pkgver=0.2.0
+pkgrel=0
+pkgdesc="File manager drawn with DeniseUI"
+url="https://github.com/bisand/skuff"
+arch="aarch64 x86_64"
+license="MIT OR Apache-2.0"
+# The window's libraries are loaded at run time, so abuild cannot see them.
+# glib is for `gio`, which says what opens a file. Drives are udisks2's, which
+# the desktop depends on; without it Skuff lists what is mounted.
+makedepends="libxkbcommon-dev"
+depends="glib libxkbcommon wayland-libs-client"
+# !check: the test suite runs in Skuff's own CI
+# net: cargo fetches the crates, each held to the release's Cargo.lock
+options="!check net"
+source="$url/archive/v$pkgver/$pkgname-$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-$pkgver"
+
+build() {
+	cargo build --release --locked
+}
+
+package() {
+	install -Dm755 target/release/skuff "$pkgdir"/usr/bin/skuff
+	install -Dm644 desktop/skuff.desktop \
+		"$pkgdir"/usr/share/applications/skuff.desktop
+	install -Dm644 desktop/skuff.svg \
+		"$pkgdir"/usr/share/icons/hicolor/scalable/apps/skuff.svg
+	install -Dm644 LICENSE-MIT LICENSE-APACHE \
+		-t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+
+# The pin. build-packages.sh leaves this alone rather than running
+# `abuild checksum` over it, so a tarball that is not the one this was
+# written against fails the build.
+sha512sums="
+e98de4af557ae458dbf5f4fd3e3c5b13d27964017ce99409391c7d5024434e699c9e3ff7985b3d91458e4abf08176afe2984c157d02554f8acaaa3c3f2776a3b  skuff-0.2.0.tar.gz
+"
